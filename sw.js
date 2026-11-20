@@ -1,5 +1,5 @@
-const CACHE = 'renshuu-n3-v1';
-const ASSETS = ['./n3.html','./n3.css','./n3-data.js','./n3-app.js','./manifest.webmanifest','./n3-icon.svg'];
+const CACHE = 'renshuu-n3-v2';
+const ASSETS = ['./n3.html','./n3.css','./n3-data.js','./n3-program.js','./n3-app.js','./manifest.webmanifest','./n3-icon.svg'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS))));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))));
 self.addEventListener('fetch', event => {

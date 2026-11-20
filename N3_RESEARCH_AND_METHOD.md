@@ -1,6 +1,6 @@
 # Riset dan Metode Belajar JLPT N3
 
-Terakhir diperbarui: 28 Agustus 2026
+Terakhir diperbarui: 20 November 2026
 
 ## Sasaran aplikasi
 
@@ -10,6 +10,12 @@ Aplikasi `N3 合格ルート` dibuat untuk mengurangi hambatan memulai belajar d
 2. melatih pengambilan jawaban dari ingatan, bukan hanya mengenali materi;
 3. meningkatkan kecepatan membaca dan mendengar dalam batas waktu;
 4. menemukan kelemahan melalui simulasi dan log kesalahan.
+
+## Sprint menuju 6 Desember 2026
+
+Mulai 20 November sampai 5 Desember, tab **Program 16 hari** memberi fokus harian dari diagnostik sampai review terakhir. Tab **Kartu kata** berisi 24 istilah awal dan 36 kata tambahan yang dipilih untuk konteks pengumuman, jadwal, syarat, dan bacaan umum. Maksimal 12 kata baru muncul per hari. Pembaca harus mencoba menyebut bacaan dan arti sebelum membuka jawaban; kartu yang salah kembali setelah 15 menit, yang benar setelah 1, 3, lalu 7 hari. Handbook tata bahasa memuat 16 entri ringkas dengan contoh.
+
+Pilihan kata ini adalah kurasi pedagogis, **bukan hitungan kemunculan soal tahun-tahun lalu**. JLPT tidak memublikasikan seluruh naskah ujian tiap tahun atau daftar resmi kosakata/kanji/gramatika N3. Dua Official Practice Workbook (2012 dan 2018) berisi soal terpilih dari ujian sejak revisi 2010 dan menjadi sumber kalibrasi eksternal yang lebih baik.
 
 Soal dalam aplikasi adalah soal orisinal yang mengikuti tipe dan tingkat sasaran N3. Soal itu bukan bocoran, salinan soal ujian, atau klaim sebagai soal yang pernah keluar. Contoh resmi tetap dirujuk melalui situs JLPT karena materi resmi dan rekaman listening mempunyai ketentuan hak cipta.
 
@@ -71,7 +77,7 @@ Sesi harian mencampur bidang soal agar pengguna belajar memilih strategi yang te
 ### 4. Feedback yang berbeda menurut tujuan
 
 - Latihan: koreksi dan penjelasan langsung untuk mencegah kesalahan menetap.
-- Simulasi: tidak ada koreksi, kamus klik, atau nilai sampai seluruh tes dikumpulkan.
+- Simulasi aplikasi: tidak ada koreksi, kamus klik, atau nilai sampai seluruh tes dikumpulkan. Simulasi 50 soal orisinal dalam 70 menit ini bukan replika penuh ujian resmi 140 menit. Untuk pengalaman mendekati ujian sebenarnya, gunakan Official Practice Workbook lengkap dengan audio resminya.
 - Evaluasi: skor per bidang, batas minimum, dan daftar soal yang pernah salah.
 
 ### 5. Metakognisi
