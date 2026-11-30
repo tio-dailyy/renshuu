@@ -1,0 +1,1509 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#9f2f2f">
+  <meta name="description" content="Latihan 57 soal JLPT N3 dengan furigana dan pembahasan tiap opsi dalam bahasa Indonesia.">
+  <link rel="icon" href="n3-icon.svg">
+  <link rel="stylesheet" href="n3.css">
+  <title>Latihan JLPT N3 · Renshuu</title>
+  <style>
+    main.quiz-shell { margin: clamp(18px, 4vw, 34px) auto 4rem; }
+    .practice-title { font-size: clamp(1.8rem, 6vw, 2.6rem); margin: 0 0 .85rem; }
+    .quiz-top { gap: .7rem 1rem; flex-wrap: wrap; font-size: .9rem; }
+    .quiz-top p { margin: 0; }
+    #question-card { margin-top: 14px; scroll-margin-top: 86px; }
+    #question-heading { margin: 0 0 .45rem; font-size: 1rem; }
+    #question-heading:focus, #result-heading:focus { outline: none; }
+    .question, .quiz-ja { font-family: 'Noto Sans JP', sans-serif; }
+    .question { margin: 0; font-weight: 500; white-space: normal; line-height: 2; overflow-wrap: anywhere; }
+    rt { font-size: .56em; }
+    u { text-underline-offset: .2em; text-decoration-thickness: .08em; }
+    .blank { display: inline-block; min-width: 2em; min-height: 1.2em; margin-inline: .1em; border-bottom: 1px solid currentColor; text-align: center; line-height: 1.25; }
+    .passage { margin-top: 1rem; }
+    .passage summary { cursor: pointer; font-weight: 800; }
+    .passage h3 { margin: .75rem 0 .2rem; font-size: 1rem; }
+    .passage p { margin: .55rem 0 0; }
+    .passage .author { text-align: right; margin: 0; }
+    .passage .gap { display: inline-block; border: 1px solid var(--line); border-radius: 4px; min-width: 2em; padding: 0 .25rem; text-align: center; font-weight: 800; }
+    .passage .current-gap { background: var(--red); color: white; border-color: var(--red); }
+    .option { width: 100%; align-items: center; min-height: 52px; }
+    .option:disabled { cursor: default; opacity: 1; color: var(--ink); }
+    .option:disabled:not(.correct, .wrong) { border-color: var(--line); }
+    .option .quiz-ja { font-size: 1.03rem; line-height: 1.7; }
+    .option-state { margin-left: auto; font-size: .78rem; font-weight: 900; color: var(--green); }
+    .option.wrong .option-state { color: var(--red); }
+    .quiz-footer { position: static; padding: 0; background: none; }
+    .button { min-height: 44px; }
+    .button:disabled { cursor: default; opacity: .55; box-shadow: none; }
+    .button:focus-visible, .option:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    .explanation h3 { margin: 0 0 .5rem; font-size: 1.12rem; }
+    .explanation p { margin: .5rem 0; }
+    .explanation ol { padding-left: 1.5rem; margin-bottom: 0; }
+    .explanation li { margin: .6rem 0; padding-left: .2rem; }
+    .result { text-align: center; }
+    .result .actions { justify-content: center; }
+    .score { display: block; color: var(--green); font-weight: 900; font-size: 2.7rem; }
+    [hidden] { display: none !important; }
+    @media (max-width: 480px) {
+      .brand { gap: 8px; }
+      .topbar { padding: 0 12px; gap: 8px; }
+      .option { padding: 10px; gap: 8px; }
+      .option-state { max-width: 5rem; text-align: right; line-height: 1.2; }
+      .passage { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">N3</span>
+      <span><span lang="ja">合格ルート</span><small>Renshuu</small></span>
+    </a>
+    <button class="button ghost" id="restart" type="button">Acak ulang</button>
+  </header>
+  <main class="quiz-shell">
+    <p class="eyebrow">JLPT N3 · 2023-2</p>
+    <h1 class="practice-title">Latihan soal N3</h1>
+    <noscript><p>Aktifkan JavaScript untuk mengacak soal dan memeriksa jawaban.</p></noscript>
+    <section id="quiz" aria-label="Latihan soal" hidden>
+      <div class="quiz-top">
+        <p id="position"></p>
+        <p id="score"></p>
+      </div>
+      <div class="progress" id="progress" role="progressbar" aria-label="Soal dijawab" aria-valuemin="0" aria-valuenow="0"><span></span></div>
+      <article class="card" id="question-card">
+        <p class="eyebrow" id="category"></p>
+        <h2 id="question-heading" tabindex="-1"></h2>
+        <div class="question" id="prompt" lang="ja"></div>
+        <details class="passage" id="passage" open hidden>
+          <summary>Bacaan untuk soal 19–22</summary>
+          <div class="quiz-ja" id="passage-text" lang="ja"></div>
+        </details>
+        <div class="options" id="options" role="group" aria-label="Pilihan jawaban"></div>
+        <div class="explanation" id="explanation" role="region" aria-label="Pembahasan" tabindex="-1" hidden></div>
+        <footer class="quiz-footer">
+          <button class="button ghost" id="previous" type="button">Sebelumnya</button>
+          <button class="button" id="next" type="button">Soal berikutnya</button>
+        </footer>
+      </article>
+    </section>
+    <section class="card result" id="result" aria-labelledby="result-heading" hidden>
+      <h2 id="result-heading" tabindex="-1">Ringkasan latihan</h2>
+      <p id="result-score"></p>
+      <div class="actions">
+        <button class="button ghost" id="review" type="button">Kembali ke soal</button>
+        <button class="button" id="play-again" type="button">Mulai sesi baru</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Soal ditranskripsikan dari video. Kunci menggunakan indeks opsi sumber (mulai dari 0). -->
+  <script type="application/json" id="quiz-data">
+    {
+      "passage": [
+      "先週、友達{ともだち}の車でドライブに行ったとき、私は初{はじ}めて日本のガソリンスタンドに行きました。",
+      "ガソリンスタンドで友達{ともだち}が車を止めると、店員が車の窓{まど}のそばまで来ました。友達{ともだち}は窓{まど}を開けて、入れたいガソリンの種類{しゅるい}と量{りょう}を店員に伝{つた}えました。私は自分でガソリンを入れる店 #19 知りませんでした。だから、その様子{ようす}を見て、どうして友達{ともだち}は車から出ないんだろうと思いました。友達{ともだち}が窓{まど}を閉{し}めると、すぐに店員がガソリンを入れ始めたので、驚{おどろ}きました。 #20 、別の店員が来て、車の窓{まど}も丁寧{ていねい}に拭{ふ}いてくれたのです。そのガソリンスタンドで友達{ともだち}は、一度も車から出ませんでした。",
+      "友達{ともだち}によると、日本のガソリンスタンドには、客{きゃく}が自分でガソリンを入れるところと店員が入れるところがあり、料金{りょうきん}はそんなに変{か}わらないそうです。私たちが #21 ガソリンスタンドでは、ガソリンを入れた車が道路{どうろ}に出るとき、店員が左右を見て車が来ないか確認{かくにん}して、見送りもしていました。",
+      "ガソリンを入れたり、窓{まど}を拭{ふ}いたり、見送りをしたりしてもらって、私はそのガソリンスタンドが客{きゃく}や車を大切にしていると感{かん}じました。とても #22 。"
+    ],
+      "questions": [
+      {
+        "id": "K1",
+        "section": "Kosakata",
+        "instruction": "Pilih cara baca kata yang digarisbawahi.",
+        "prompt": "すみません、[汚して]しまいました。",
+        "options": [
+          "こわして",
+          "おこして",
+          "よごして",
+          "のこして"
+        ],
+        "answer": 2,
+        "meaning": "Maaf, saya tidak sengaja mengotorinya.",
+        "explanation": "汚す dibaca よごす. Bentuk て-nya よごして. ～てしまいました di sini menyampaikan penyesalan.",
+        "reasons": [
+          "壊して berarti merusak.",
+          "起こして bisa berarti membangunkan.",
+          "汚して dibaca よごして, artinya mengotori.",
+          "残して berarti menyisakan."
+        ]
+      },
+      {
+        "id": "K2",
+        "section": "Kosakata",
+        "instruction": "Pilih cara baca kata yang digarisbawahi.",
+        "prompt": "体育館{たいいくかん}に[選手]が入ってきました。",
+        "options": [
+          "ぜんしゅ",
+          "せんしゅう",
+          "せんしゅ",
+          "ぜんしゅう"
+        ],
+        "answer": 2,
+        "meaning": "Para atlet masuk ke gedung olahraga.",
+        "explanation": "選手 dibaca せんしゅ. Kedua bagiannya adalah せん dan しゅ.",
+        "reasons": [
+          "ぜん salah untuk 選.",
+          "しゅう memanjangkan bunyi 手.",
+          "せん＋しゅ adalah bacaan yang tepat.",
+          "ぜん dan しゅう sama-sama tidak cocok."
+        ]
+      },
+      {
+        "id": "K3",
+        "section": "Kosakata",
+        "instruction": "Pilih cara baca kata yang digarisbawahi.",
+        "prompt": "次{つぎ}は[月末]に来てください。",
+        "options": [
+          "げつもつ",
+          "げつまつ",
+          "がつまつ",
+          "がつもつ"
+        ],
+        "answer": 1,
+        "meaning": "Tolong datang pada akhir bulan lain kali.",
+        "explanation": "月末 dibaca げつまつ. Kata ini menunjukkan bagian akhir bulan.",
+        "reasons": [
+          "末 dibaca まつ di sini, bukan もつ.",
+          "げつ＋まつ membentuk 月末.",
+          "月 dibaca げつ dalam kata ini.",
+          "がつ dan もつ keduanya keliru."
+        ]
+      },
+      {
+        "id": "K4",
+        "section": "Kosakata",
+        "instruction": "Pilih cara baca kata yang digarisbawahi.",
+        "prompt": "箱{はこ}の[裏]をよく見てください。",
+        "options": [
+          "うら",
+          "おく",
+          "ふた",
+          "よこ"
+        ],
+        "answer": 0,
+        "meaning": "Tolong perhatikan bagian belakang kotak.",
+        "explanation": "裏（うら）menunjuk sisi belakang atau sisi kebalikan.",
+        "reasons": [
+          "うら adalah bacaan 裏.",
+          "奥（おく）berarti bagian dalam atau bagian yang jauh.",
+          "ふた berarti tutup wadah.",
+          "横（よこ）berarti samping."
+        ]
+      },
+      {
+        "id": "K5",
+        "section": "Kosakata",
+        "instruction": "Pilih cara baca kata yang digarisbawahi.",
+        "prompt": "この町の[産業]について話を聞いた。",
+        "options": [
+          "じょうぎょう",
+          "ざんぎょう",
+          "しょうぎょう",
+          "さんぎょう"
+        ],
+        "answer": 3,
+        "meaning": "Saya mendengar penjelasan tentang industri di kota ini.",
+        "explanation": "産業 dibaca さんぎょう. 産 mempertahankan bunyi さん.",
+        "reasons": [
+          "じょう bukan bacaan 産 di sini.",
+          "残業（ざんぎょう）berarti lembur.",
+          "商業（しょうぎょう）berarti perdagangan.",
+          "産業（さんぎょう）berarti industri."
+        ]
+      },
+      {
+        "id": "K6",
+        "section": "Kosakata",
+        "instruction": "Pilih cara baca kata yang digarisbawahi.",
+        "prompt": "あしたの[朝刊]は休みです。",
+        "options": [
+          "ちょうがん",
+          "ちょうかん",
+          "ちゅうかん",
+          "ちゅうがん"
+        ],
+        "answer": 1,
+        "meaning": "Besok koran edisi pagi tidak terbit.",
+        "explanation": "朝刊 dibaca ちょうかん. 刊 di sini berarti edisi terbitan.",
+        "reasons": [
+          "刊 berbunyi かん, bukan がん.",
+          "朝刊（ちょうかん）adalah koran edisi pagi.",
+          "中間（ちゅうかん）berarti bagian tengah atau masa antara.",
+          "ちゅう dan がん keliru untuk kedua kanji tersebut."
+        ]
+      },
+      {
+        "id": "K7",
+        "section": "Kosakata",
+        "instruction": "Pilih cara baca kata yang digarisbawahi.",
+        "prompt": "その話を聞いて、中村{なかむら}さんは[断った]そうです。",
+        "options": [
+          "こわがった",
+          "あやまった",
+          "うたがった",
+          "ことわった"
+        ],
+        "answer": 3,
+        "meaning": "Katanya Nakamura menolak setelah mendengar hal itu.",
+        "explanation": "断る dibaca ことわる. Bentuk lampau 断った dibaca ことわった.",
+        "reasons": [
+          "怖がった berarti merasa takut.",
+          "謝った berarti meminta maaf.",
+          "疑った berarti meragukan atau mencurigai.",
+          "断った berarti menolak."
+        ]
+      },
+      {
+        "id": "K8",
+        "section": "Kosakata",
+        "instruction": "Pilih cara baca kata yang digarisbawahi.",
+        "prompt": "あしたは、2時に[広場]に集まってください。",
+        "options": [
+          "ひろば",
+          "ひろじょう",
+          "こうば",
+          "こうじょう"
+        ],
+        "answer": 0,
+        "meaning": "Besok, tolong berkumpul di lapangan pukul dua.",
+        "explanation": "広場 dibaca ひろば, berarti lapangan atau ruang terbuka.",
+        "reasons": [
+          "広＝ひろ, 場＝ば dalam kata ini.",
+          "場 dibaca ば dalam 広場.",
+          "工場 bisa dibaca こうば dan berarti pabrik.",
+          "工場 juga lazim dibaca こうじょう, berarti pabrik."
+        ]
+      },
+      {
+        "id": "K9",
+        "section": "Kosakata",
+        "instruction": "Pilih kanji untuk kata yang digarisbawahi.",
+        "prompt": "次{つぎ}の駅で[おりましょう]。",
+        "options": [
+          "停りましょう",
+          "乗りましょう",
+          "降りましょう",
+          "移りましょう"
+        ],
+        "answer": 2,
+        "meaning": "Mari turun di stasiun berikutnya.",
+        "explanation": "駅で降りる berarti turun dari kendaraan di stasiun.",
+        "reasons": [
+          "停 berarti berhenti.",
+          "乗りましょう berarti mari naik kendaraan.",
+          "降りましょう adalah ajakan untuk turun.",
+          "移りましょう berarti mari berpindah."
+        ]
+      },
+      {
+        "id": "K10",
+        "section": "Kosakata",
+        "instruction": "Pilih kanji untuk kata yang digarisbawahi.",
+        "prompt": "いつも7時には[きたく]している。",
+        "options": [
+          "着宅",
+          "帰室",
+          "帰宅",
+          "着室"
+        ],
+        "answer": 2,
+        "meaning": "Saya biasanya sudah pulang ke rumah pukul tujuh.",
+        "explanation": "帰宅（きたく）menggabungkan 帰 ‘pulang’ dan 宅 ‘rumah’.",
+        "reasons": [
+          "着 menyatakan tiba. Yang dibutuhkan di sini ialah 帰.",
+          "室 berarti ruangan. Kata きたく menggunakan 宅.",
+          "帰宅 adalah ejaan yang dimaksud.",
+          "着 dan 室 tidak membentuk kata きたく."
+        ]
+      },
+      {
+        "id": "K11",
+        "section": "Kosakata",
+        "instruction": "Pilih kanji untuk kata yang digarisbawahi.",
+        "prompt": "野菜を[こまかく]切ってください。",
+        "options": [
+          "角かく",
+          "平かく",
+          "丸かく",
+          "細かく"
+        ],
+        "answer": 3,
+        "meaning": "Tolong potong sayurannya kecil-kecil.",
+        "explanation": "細かく（こまかく）menerangkan cara memotong menjadi bagian-bagian kecil.",
+        "reasons": [
+          "角 berkaitan dengan sudut.",
+          "平 berkaitan dengan permukaan rata.",
+          "丸 berkaitan dengan bentuk bulat.",
+          "細かく切る berarti memotong kecil-kecil."
+        ]
+      },
+      {
+        "id": "K12",
+        "section": "Kosakata",
+        "instruction": "Pilih kanji untuk kata yang digarisbawahi.",
+        "prompt": "[ほうりつ]を守{まも}ってください。",
+        "options": [
+          "法律",
+          "法則",
+          "規則",
+          "規律"
+        ],
+        "answer": 0,
+        "meaning": "Tolong patuhi hukum.",
+        "explanation": "法律（ほうりつ）adalah hukum atau undang-undang. Ketiga pilihan lain memiliki bacaan tersendiri.",
+        "reasons": [
+          "法律 dibaca ほうりつ.",
+          "法則（ほうそく）berarti kaidah atau hukum alam.",
+          "規則（きそく）berarti peraturan.",
+          "規律（きりつ）berarti disiplin atau tata tertib."
+        ]
+      },
+      {
+        "id": "K13",
+        "section": "Kosakata",
+        "instruction": "Pilih kanji untuk kata yang digarisbawahi.",
+        "prompt": "袋{ふくろ}の中は[から]でした。",
+        "options": [
+          "無",
+          "空",
+          "欠",
+          "穴"
+        ],
+        "answer": 1,
+        "meaning": "Kantong itu kosong.",
+        "explanation": "空（から）menyatakan wadah yang tidak berisi.",
+        "reasons": [
+          "無 menyatakan ketiadaan, biasanya dibaca む bila berdiri sebagai istilah.",
+          "空 dibaca から ketika berarti kosong.",
+          "欠 berkaitan dengan kekurangan atau bagian yang hilang.",
+          "穴（あな）berarti lubang."
+        ]
+      },
+      {
+        "id": "K14",
+        "section": "Kosakata",
+        "instruction": "Pilih kanji untuk kata yang digarisbawahi.",
+        "prompt": "今日の[かいひ]は3,000円です。",
+        "options": [
+          "会賃",
+          "会費",
+          "回費",
+          "回賃"
+        ],
+        "answer": 1,
+        "meaning": "Biaya keikutsertaan hari ini 3.000 yen.",
+        "explanation": "会費（かいひ）berarti iuran atau biaya mengikuti acara. 費 berarti biaya.",
+        "reasons": [
+          "Kanji setelah 会 harus 費 untuk menyatakan biaya.",
+          "会費 dibaca かいひ.",
+          "回 dapat menunjuk putaran atau kali. Kata ini menggunakan 会.",
+          "Kedua kanjinya berbeda dari 会費."
+        ]
+      },
+      {
+        "id": "K15",
+        "section": "Kosakata",
+        "instruction": "Pilih kata untuk mengisi bagian kosong.",
+        "prompt": "クイズの答えが分からないので、何か（　）が欲{ほ}しい。",
+        "options": [
+          "ヒント",
+          "マナー",
+          "アドレス",
+          "チェック"
+        ],
+        "answer": 0,
+        "meaning": "Saya tidak tahu jawaban kuisnya. Saya ingin petunjuk.",
+        "explanation": "ヒント memberi petunjuk agar orang dapat menebak jawabannya.",
+        "reasons": [
+          "ヒント berarti petunjuk.",
+          "マナー berarti etika atau tata krama.",
+          "アドレス berarti alamat, termasuk alamat surel.",
+          "チェック berarti pemeriksaan."
+        ]
+      },
+      {
+        "id": "K16",
+        "section": "Kosakata",
+        "instruction": "Pilih kata untuk mengisi bagian kosong.",
+        "prompt": "100年後の世界がどうなっているか、（　）してみてください。",
+        "options": [
+          "承知{しょうち}",
+          "納得{なっとく}",
+          "希望{きぼう}",
+          "想像{そうぞう}"
+        ],
+        "answer": 3,
+        "meaning": "Coba bayangkan seperti apa dunia seratus tahun lagi.",
+        "explanation": "想像する berarti membayangkan sesuatu yang belum diketahui atau belum terjadi.",
+        "reasons": [
+          "承知する berarti mengetahui, menyetujui, atau menerima permintaan.",
+          "納得する berarti memahami hingga merasa yakin.",
+          "希望する berarti mengharapkan atau menginginkan sesuatu.",
+          "想像する cocok untuk keadaan dunia yang belum bisa dilihat."
+        ]
+      },
+      {
+        "id": "K17",
+        "section": "Kosakata",
+        "instruction": "Pilih kata untuk mengisi bagian kosong.",
+        "prompt": "今朝学校に行くとき、母がベランダから手を（　）見送ってくれた。",
+        "options": [
+          "指{さ}して",
+          "扱{あつか}って",
+          "振{ふ}って",
+          "押{お}して"
+        ],
+        "answer": 2,
+        "meaning": "Saat saya berangkat sekolah pagi ini, ibu melepas saya dengan melambaikan tangan dari balkon.",
+        "explanation": "手を振る adalah ungkapan untuk melambaikan tangan. 見送る berarti melepas kepergian seseorang.",
+        "reasons": [
+          "指す berarti menunjuk.",
+          "扱う berarti menangani atau memperlakukan.",
+          "振る dipakai dalam 手を振る.",
+          "押す berarti menekan atau mendorong."
+        ]
+      },
+      {
+        "id": "K18",
+        "section": "Kosakata",
+        "instruction": "Pilih kata untuk mengisi bagian kosong.",
+        "prompt": "田中{たなか}さんの部屋は、本や服が（　）整理{せいり}されていて、きれいですね。",
+        "options": [
+          "はっきり",
+          "なるべく",
+          "そっと",
+          "きちんと"
+        ],
+        "answer": 3,
+        "meaning": "Kamar Tanaka bersih. Buku dan pakaiannya tertata rapi.",
+        "explanation": "きちんと整理する berarti merapikan atau menata dengan tertib.",
+        "reasons": [
+          "はっきり berarti dengan jelas.",
+          "なるべく berarti sebisa mungkin.",
+          "そっと berarti dengan lembut atau diam-diam.",
+          "きちんと menjelaskan hasil penataan yang rapi."
+        ]
+      },
+      {
+        "id": "K19",
+        "section": "Kosakata",
+        "instruction": "Pilih kata untuk mengisi bagian kosong.",
+        "prompt": "寒さで、手の指の（　）がなくなってしまった。",
+        "options": [
+          "感動{かんどう}",
+          "感覚{かんかく}",
+          "感激{かんげき}",
+          "感心{かんしん}"
+        ],
+        "answer": 1,
+        "meaning": "Karena dingin, jari-jari tangan saya mati rasa.",
+        "explanation": "感覚がなくなる berarti kehilangan sensasi. 手の指 menunjuk indra peraba di jari.",
+        "reasons": [
+          "感動 adalah perasaan terharu atau tersentuh.",
+          "感覚 berarti sensasi, termasuk rasa pada jari.",
+          "感激 adalah rasa sangat terharu atau gembira mendalam.",
+          "感心 adalah rasa kagum terhadap sesuatu atau seseorang."
+        ]
+      },
+      {
+        "id": "K20",
+        "section": "Kosakata",
+        "instruction": "Pilih kata untuk mengisi bagian kosong.",
+        "prompt": "虫歯{むしば}を防{ふせ}ぐためには、食後に歯を磨{みが}くことが最{もっと}も（　）だと思う。",
+        "options": [
+          "自動的{じどうてき}",
+          "効果的{こうかてき}",
+          "人工的{じんこうてき}",
+          "消極的{しょうきょくてき}"
+        ],
+        "answer": 1,
+        "meaning": "Menurut saya, menyikat gigi setelah makan paling efektif untuk mencegah gigi berlubang.",
+        "explanation": "効果的 berarti efektif mencapai hasil yang diinginkan, yaitu mencegah gigi berlubang.",
+        "reasons": [
+          "自動的 berarti otomatis.",
+          "効果的 berarti efektif.",
+          "人工的 berarti buatan atau artifisial.",
+          "消極的 berarti pasif atau tidak proaktif."
+        ]
+      },
+      {
+        "id": "K21",
+        "section": "Kosakata",
+        "instruction": "Pilih kata untuk mengisi bagian kosong.",
+        "prompt": "林{はやし}さんと森{もり}さんは、（　）顔は知っているが、話したことはないそうだ。",
+        "options": [
+          "たまに",
+          "ついでに",
+          "おたがいに",
+          "おもに"
+        ],
+        "answer": 2,
+        "meaning": "Katanya Hayashi dan Mori saling kenal wajah, tetapi belum pernah berbicara.",
+        "explanation": "おたがいに menyatakan hubungan timbal balik: keduanya mengenali wajah satu sama lain.",
+        "reasons": [
+          "たまに menyatakan frekuensi, yaitu sesekali.",
+          "ついでに berarti sekalian saat melakukan hal lain.",
+          "おたがいに berarti saling.",
+          "おもに berarti terutama."
+        ]
+      },
+      {
+        "id": "K22",
+        "section": "Kosakata",
+        "instruction": "Pilih kata untuk mengisi bagian kosong.",
+        "prompt": "前の人の発表{はっぴょう}が終わったので、次{つぎ}は私が発表{はっぴょう}する（　）だ。",
+        "options": [
+          "線{せん}",
+          "運{うん}",
+          "段{だん}",
+          "番{ばん}"
+        ],
+        "answer": 3,
+        "meaning": "Orang sebelumnya sudah selesai, jadi berikutnya giliran saya presentasi.",
+        "explanation": "～する番だ adalah pola untuk mengatakan bahwa sudah tiba giliran seseorang.",
+        "reasons": [
+          "線 berarti garis.",
+          "運 berarti nasib atau keberuntungan.",
+          "段 berarti tingkat atau anak tangga.",
+          "番 menunjukkan giliran."
+        ]
+      },
+      {
+        "id": "K23",
+        "section": "Kosakata",
+        "instruction": "Pilih kata untuk mengisi bagian kosong.",
+        "prompt": "この飛行機{ひこうき}に載{の}せることができる荷物{にもつ}は、一人20キロ以内に（　）されている。",
+        "options": [
+          "制限{せいげん}",
+          "禁止{きんし}",
+          "検査{けんさ}",
+          "解決{かいけつ}"
+        ],
+        "answer": 0,
+        "meaning": "Bagasi yang boleh dibawa di pesawat ini dibatasi hingga 20 kg per orang.",
+        "explanation": "制限されている cocok dengan batas maksimum yang ditandai 以内.",
+        "reasons": [
+          "制限 berarti pembatasan.",
+          "禁止 berarti larangan. Di sini bagasi masih boleh dibawa.",
+          "検査 berarti pemeriksaan.",
+          "解決 berarti penyelesaian suatu masalah."
+        ]
+      },
+      {
+        "id": "K24",
+        "section": "Kosakata",
+        "instruction": "Pilih kata untuk mengisi bagian kosong.",
+        "prompt": "砂糖{さとう}か塩{しお}か分からなかったので、舌{した}で（　）みた。",
+        "options": [
+          "かじって",
+          "なめて",
+          "かんで",
+          "まぜて"
+        ],
+        "answer": 1,
+        "meaning": "Saya tidak tahu itu gula atau garam, jadi saya coba menjilatnya.",
+        "explanation": "舌でなめる menggunakan lidah untuk mengecap sesuatu.",
+        "reasons": [
+          "かじる berarti menggigit atau menggerogoti.",
+          "なめる berarti menjilat.",
+          "かむ berarti menggigit atau mengunyah.",
+          "まぜる berarti mencampur."
+        ]
+      },
+      {
+        "id": "K25",
+        "section": "Kosakata",
+        "instruction": "Pilih kata untuk mengisi bagian kosong.",
+        "prompt": "少し熱{ねつ}があって、体も（　）ので、今日は仕事を休もうと思う。",
+        "options": [
+          "だるい",
+          "まぶしい",
+          "ぬるい",
+          "にがい"
+        ],
+        "answer": 0,
+        "meaning": "Saya agak demam dan badan terasa lemas, jadi saya akan izin tidak masuk kerja.",
+        "explanation": "体がだるい menggambarkan badan yang lemas atau terasa berat saat kurang sehat.",
+        "reasons": [
+          "だるい cocok untuk kondisi badan.",
+          "まぶしい berarti silau.",
+          "ぬるい berarti suam-suam kuku.",
+          "にがい berarti pahit."
+        ]
+      },
+      {
+        "id": "K26",
+        "section": "Kosakata",
+        "instruction": "Pilih arti yang paling dekat dengan kata yang digarisbawahi.",
+        "prompt": "皆{みな}さん、[避難{ひなん}して]ください。",
+        "options": [
+          "ならんで",
+          "入って",
+          "にげて",
+          "急いで"
+        ],
+        "answer": 2,
+        "meaning": "Semuanya, tolong mengungsi.",
+        "explanation": "避難する berarti menjauh dari bahaya untuk menyelamatkan diri. 逃げる paling dekat maknanya di sini.",
+        "reasons": [
+          "ならぶ berarti berbaris.",
+          "入る berarti masuk.",
+          "にげる berarti melarikan diri atau menjauh dari bahaya.",
+          "急ぐ berarti bergegas, tanpa menyatakan tujuan menjauhi bahaya."
+        ]
+      },
+      {
+        "id": "K27",
+        "section": "Kosakata",
+        "instruction": "Pilih arti yang paling dekat dengan kata yang digarisbawahi.",
+        "prompt": "何かいい[案{あん}]はありませんか。",
+        "options": [
+          "ルール",
+          "アイデア",
+          "メニュー",
+          "サービス"
+        ],
+        "answer": 1,
+        "meaning": "Ada ide yang bagus?",
+        "explanation": "案 berarti ide, usulan, atau rancangan.",
+        "reasons": [
+          "ルール berarti aturan.",
+          "アイデア paling dekat dengan 案.",
+          "メニュー berarti menu atau daftar pilihan.",
+          "サービス berarti layanan."
+        ]
+      },
+      {
+        "id": "K28",
+        "section": "Kosakata",
+        "instruction": "Pilih arti yang paling dekat dengan kata yang digarisbawahi.",
+        "prompt": "私が何を言っても、彼{かれ}はずっと[だまっていた]。",
+        "options": [
+          "話さなかった",
+          "笑{わら}わなかった",
+          "動かなかった",
+          "怒{おこ}らなかった"
+        ],
+        "answer": 0,
+        "meaning": "Apa pun yang saya katakan, dia tetap diam.",
+        "explanation": "黙っている berarti diam atau tidak berbicara.",
+        "reasons": [
+          "話さなかった berarti tidak berbicara.",
+          "笑わなかった berarti tidak tertawa.",
+          "動かなかった berarti tidak bergerak.",
+          "怒らなかった berarti tidak marah."
+        ]
+      },
+      {
+        "id": "K29",
+        "section": "Kosakata",
+        "instruction": "Pilih arti yang paling dekat dengan kata yang digarisbawahi.",
+        "prompt": "このやり方が[ベストだ]。",
+        "options": [
+          "最{もっと}もよい",
+          "最{もっと}もよくない",
+          "最{もっと}も難{むずか}しい",
+          "最{もっと}も難{むずか}しくない"
+        ],
+        "answer": 0,
+        "meaning": "Cara ini yang terbaik.",
+        "explanation": "ベスト berasal dari “best” dan berarti yang terbaik.",
+        "reasons": [
+          "最もよい berarti paling baik.",
+          "最もよくない berarti paling buruk.",
+          "最も難しい berarti paling sulit.",
+          "最も難しくない berarti paling tidak sulit."
+        ]
+      },
+      {
+        "id": "K30",
+        "section": "Kosakata",
+        "instruction": "Pilih arti yang paling dekat dengan kata yang digarisbawahi.",
+        "prompt": "お店の人が[配達{はいたつ}して]くれた。",
+        "options": [
+          "組み立てて",
+          "手伝{てつだ}って",
+          "貸{か}して",
+          "届{とど}けて"
+        ],
+        "answer": 3,
+        "meaning": "Orang dari toko mengantarkannya untuk saya.",
+        "explanation": "配達する berarti mengantar barang ke penerima. 届ける memiliki makna yang sama dalam konteks ini.",
+        "reasons": [
+          "組み立てる berarti merakit.",
+          "手伝う berarti membantu.",
+          "貸す berarti meminjamkan.",
+          "届ける berarti mengantarkan."
+        ]
+      },
+      {
+        "id": "K31",
+        "section": "Kosakata",
+        "instruction": "Pilih penggunaan kata yang tepat.",
+        "prompt": "診察{しんさつ}",
+        "options": [
+          "警察{けいさつ}は事件{じけん}があった場所を注意深{ちゅういぶか}く[診察{しんさつ}した]。",
+          "中学時代に星の動きを[診察{しんさつ}して]記録{きろく}をつけていた。",
+          "担任{たんにん}の先生は生徒{せいと}から相談{そうだん}を受け、丁寧{ていねい}に[診察{しんさつ}した]。",
+          "母は医者で、毎日たくさんの患者{かんじゃ}を[診察{しんさつ}して]いる。"
+        ],
+        "answer": 3,
+        "meaning": "Ibu saya dokter dan memeriksa banyak pasien setiap hari.",
+        "explanation": "診察する adalah pemeriksaan medis terhadap pasien.",
+        "reasons": [
+          "Polisi menyelidiki lokasi kejadian. Gunakan 調べる.",
+          "Gerak bintang diamati. Gunakan 観察する.",
+          "Wali kelas menerima konsultasi siswa. Gunakan 相談に乗る atau 助言する sesuai tindakan.",
+          "Dokter memeriksa kondisi pasien. Inilah penggunaan 診察する yang tepat."
+        ]
+      },
+      {
+        "id": "K32",
+        "section": "Kosakata",
+        "instruction": "Pilih penggunaan kata yang tepat.",
+        "prompt": "行き先",
+        "options": [
+          "教師{きょうし}になるという[行き先]のために、毎日頑張{がんば}っている。",
+          "実験{じっけん}の[行き先]が、思っていたことと違{ちが}ってびっくりした。",
+          "次{つぎ}の旅行の[行き先]を、今夜家族で話し合うつもりだ。",
+          "この映画は見たことがあるので、内容{ないよう}の[行き先]は知っている。"
+        ],
+        "answer": 2,
+        "meaning": "Malam ini saya akan membicarakan tujuan perjalanan berikutnya dengan keluarga.",
+        "explanation": "行き先 adalah tempat fisik yang menjadi tujuan seseorang pergi.",
+        "reasons": [
+          "Untuk cita-cita menjadi guru, gunakan 目標 atau 夢.",
+          "Untuk hasil percobaan, gunakan 結果.",
+          "Untuk tujuan perjalanan, gunakan 行き先.",
+          "Untuk alur film, gunakan 展開."
+        ]
+      },
+      {
+        "id": "K33",
+        "section": "Kosakata",
+        "instruction": "Pilih penggunaan kata yang tepat.",
+        "prompt": "取り消す",
+        "options": [
+          "床{ゆか}に落ちている大きなごみを[取り消して]から、掃除機{そうじき}を使った。",
+          "サッカーの後、シャワーを浴{あ}びて汗{あせ}を[取り消した]。",
+          "このパンはかびが生えているので、もう[取り消した]ほうがいい。",
+          "都合{つごう}が悪くなったので、レストランの予約を[取り消した]。"
+        ],
+        "answer": 3,
+        "meaning": "Karena ada halangan, saya membatalkan reservasi restoran.",
+        "explanation": "取り消す berarti membatalkan sesuatu yang sudah dibuat atau diputuskan.",
+        "reasons": [
+          "Sampah di lantai dipungut atau disingkirkan. Gunakan 拾う atau 片付ける.",
+          "Keringat dibilas. Gunakan 洗い流す.",
+          "Roti berjamur dibuang. Gunakan 捨てる.",
+          "Reservasi yang sudah dibuat dapat dibatalkan dengan 取り消す."
+        ]
+      },
+      {
+        "id": "K34",
+        "section": "Kosakata",
+        "instruction": "Pilih penggunaan kata yang tepat.",
+        "prompt": "共通{きょうつう}",
+        "options": [
+          "父は休みの日も、いつもと[共通{きょうつう}の]時間に寝{ね}ることが多い。",
+          "娘{むすめ}と息子{むすこ}は、[共通{きょうつう}の]趣味{しゅみ}を持っていて、とても仲{なか}がいい。",
+          "私と姉は、周{まわ}りの人から[共通{きょうつう}の]顔だとよく言われる。",
+          "あしたも今日と[共通{きょうつう}の]気温{きおん}で、暖{あたた}かいそうだ。"
+        ],
+        "answer": 1,
+        "meaning": "Anak perempuan dan anak laki-lakinya punya hobi yang sama dan akrab sekali.",
+        "explanation": "共通の趣味 berarti hobi yang dimiliki bersama.",
+        "reasons": [
+          "Untuk jam tidur yang sama seperti biasanya, gunakan いつもと同じ時間.",
+          "Hobi yang dimiliki bersama cocok dengan 共通の趣味.",
+          "Untuk wajah yang mirip, gunakan 顔が似ている.",
+          "Untuk suhu yang sama dengan hari ini, gunakan 今日と同じ気温."
+        ]
+      },
+      {
+        "id": "K35",
+        "section": "Kosakata",
+        "instruction": "Pilih penggunaan kata yang tepat.",
+        "prompt": "詰{つ}める",
+        "options": [
+          "旅行に持っていく物をスーツケースに[詰{つ}めて]おきます。",
+          "味が薄{うす}かったので、スープに塩{しお}とこしょうを[詰{つ}めました]。",
+          "お客さんのコップに水を[詰{つ}めて]ください。",
+          "時々窓{まど}を開けて、部屋の中に新鮮{しんせん}な空気を[詰{つ}めた]。"
+        ],
+        "answer": 0,
+        "meaning": "Saya akan mengepak barang untuk perjalanan ke dalam koper.",
+        "explanation": "詰める berarti memasukkan atau mengepak barang ke dalam suatu wadah.",
+        "reasons": [
+          "Barang dapat dipak ke dalam koper dengan スーツケースに詰める.",
+          "Untuk menambahkan bumbu ke sup, gunakan 加える atau 入れる.",
+          "Untuk menuang air ke gelas, gunakan 注ぐ.",
+          "Untuk memasukkan udara segar ke ruangan, gunakan 入れる."
+        ]
+      },
+      {
+        "id": "T1",
+        "section": "Tata bahasa",
+        "instruction": "Pilih bentuk yang tepat untuk bagian kosong.",
+        "prompt": "この辺{あた}りは古いお寺や神社{じんじゃ}が多く、外国（　）観光客{かんこうきゃく}にも人気がある。",
+        "options": [
+          "で",
+          "での",
+          "から",
+          "からの"
+        ],
+        "answer": 3,
+        "meaning": "Daerah ini punya banyak kuil, dan juga populer di kalangan wisatawan dari luar negeri.",
+        "explanation": "外国からの観光客 berarti wisatawan yang berasal dari luar negeri. から menunjukkan asal dan の menghubungkannya dengan nomina 観光客.",
+        "reasons": [
+          "で lazim menandai tempat atau cara suatu peristiwa.",
+          "での dapat memodifikasi nomina melalui lokasi, seperti 外国での生活.",
+          "から menunjukkan asal. Di depan 観光客, soal ini membutuhkan の.",
+          "からの menghubungkan negara asal dengan wisatawan."
+        ]
+      },
+      {
+        "id": "T2",
+        "section": "Tata bahasa",
+        "instruction": "Pilih bentuk yang tepat untuk bagian kosong.",
+        "prompt": "10年前に友人と2人で会社を作った。10年間で会社は少しずつ大きくなり、社員の数は100人（　）増{ふ}えた。",
+        "options": [
+          "までが",
+          "までで",
+          "にまで",
+          "のまで"
+        ],
+        "answer": 2,
+        "meaning": "Dalam sepuluh tahun, jumlah karyawan perusahaan bertambah hingga mencapai 100 orang.",
+        "explanation": "100人にまで増えた menekankan titik akhir yang dicapai. に menunjukkan hasil dan まで berarti sampai.",
+        "reasons": [
+          "までが menandai batas yang dijadikan subjek, bukan titik hasil 増えた.",
+          "までで bisa mengakhiri rentang, tetapi janggal untuk menunjukkan hasil di sini.",
+          "にまで menunjukkan bahwa jumlahnya mencapai 100 orang.",
+          "のまで tidak membentuk hubungan yang tepat antara jumlah dan 増えた."
+        ]
+      },
+      {
+        "id": "T3",
+        "section": "Tata bahasa",
+        "instruction": "Pilih bentuk yang tepat untuk bagian kosong.",
+        "prompt": "弁当{べんとう}屋で働{はたら}いている友人が、よく売れる弁当は天気（　）違{ちが}うと言っていた。",
+        "options": [
+          "について",
+          "によって",
+          "において",
+          "に比{くら}べて"
+        ],
+        "answer": 1,
+        "meaning": "Teman saya yang bekerja di toko bento bilang bahwa jenis bento yang laris berbeda tergantung cuaca.",
+        "explanation": "～によって違う berarti berbeda-beda tergantung pada faktor tertentu.",
+        "reasons": [
+          "について berarti tentang suatu topik.",
+          "によって menjadikan cuaca sebagai faktor penentu.",
+          "において berarti di atau dalam ranah tertentu.",
+          "に比べて berarti dibandingkan dengan. Soal ini tidak membandingkan bento dengan cuaca."
+        ]
+      },
+      {
+        "id": "T4",
+        "section": "Tata bahasa",
+        "instruction": "Pilih bentuk yang tepat untuk bagian kosong.",
+        "prompt": "中学生のころから留学{りゅうがく}したいと思っていた日本に、（　）留学{りゅうがく}できることになった。",
+        "options": [
+          "どうか",
+          "決して",
+          "ついに",
+          "今にも"
+        ],
+        "answer": 2,
+        "meaning": "Akhirnya saya mendapat kesempatan belajar di Jepang, sesuatu yang saya inginkan sejak SMP.",
+        "explanation": "ついに menandai hasil yang terwujud setelah penantian yang panjang.",
+        "reasons": [
+          "どうか lazim dipakai untuk permohonan atau harapan.",
+          "決して lazim dipasangkan dengan penyangkalan, seperti 決して忘れない.",
+          "ついに sesuai dengan hasil yang sudah tercapai.",
+          "今にも menggambarkan sesuatu yang hampir terjadi saat itu."
+        ]
+      },
+      {
+        "id": "T5",
+        "section": "Tata bahasa",
+        "instruction": "Pilih bentuk yang tepat untuk bagian kosong.",
+        "prompt": "虫歯{むしば}は、ひどくなってからだと治{なお}すのに時間がかかる。ひどくならない（　）歯医者{はいしゃ}に診{み}てもらうことが重要{じゅうよう}だ。",
+        "options": [
+          "うちに",
+          "ときに",
+          "までに",
+          "たびに"
+        ],
+        "answer": 0,
+        "meaning": "Sebaiknya periksakan gigi ke dokter sebelum gigi berlubangnya makin parah.",
+        "explanation": "～ないうちに berarti lakukan tindakan selagi keadaan buruk itu belum terjadi.",
+        "reasons": [
+          "うちに berarti selagi masih ada kesempatan.",
+          "ときに hanya menunjuk waktu ketika suatu keadaan berlaku.",
+          "までに menyatakan tenggat. Untuk makna “sebelum memburuk”, bentuk dengan うちに lebih alami di sini.",
+          "たびに berarti setiap kali sesuatu terjadi."
+        ]
+      },
+      {
+        "id": "T6",
+        "section": "Tata bahasa",
+        "instruction": "Pilih bentuk yang tepat untuk bagian kosong.",
+        "prompt": "来月から大学の近くで一人暮{ひとりぐ}らしを始める。通学のしやすさを（　）、大学まで歩いて通{かよ}える所にした。",
+        "options": [
+          "考えるように",
+          "考えて",
+          "考えたのに",
+          "考えるのか"
+        ],
+        "answer": 1,
+        "meaning": "Karena mempertimbangkan kemudahan berangkat kuliah, saya memilih tempat yang bisa ditempuh dengan berjalan kaki ke kampus.",
+        "explanation": "考えて menghubungkan pertimbangan dengan keputusan yang diambil, 所にした.",
+        "reasons": [
+          "考えるように menyatakan tujuan atau instruksi agar berpikir.",
+          "考えて mengantar alasan pemilihan tempat.",
+          "考えたのに memberi kontras “meski sudah mempertimbangkan”.",
+          "考えるのか membentuk pertanyaan."
+        ]
+      },
+      {
+        "id": "T7",
+        "section": "Tata bahasa",
+        "instruction": "Pilih bentuk yang tepat untuk bagian kosong.",
+        "prompt": "実家からみかんがたくさん送られてきた。一人では全部{ぜんぶ}（　）と思ったので、友達{ともだち}に半分あげた。",
+        "options": [
+          "食べられそうにない",
+          "食べられなくなる",
+          "食べられるだろう",
+          "食べられたほうがいい"
+        ],
+        "answer": 0,
+        "meaning": "Saya pikir sepertinya tidak sanggup menghabiskan semua jeruk sendirian, jadi saya berikan separuhnya kepada teman.",
+        "explanation": "～そうにない menilai sesuatu tampaknya tak akan bisa dilakukan.",
+        "reasons": [
+          "食べられそうにない cocok dengan alasan membagikan separuh.",
+          "食べられなくなる menyatakan hilangnya kemampuan di kemudian hari.",
+          "食べられるだろう menyatakan perkiraan bahwa ia sanggup makan semuanya.",
+          "食べられたほうがいい menyatakan bahwa lebih baik jika sanggup makan."
+        ]
+      },
+      {
+        "id": "T8",
+        "section": "Tata bahasa",
+        "instruction": "Pilih bentuk yang tepat untuk bagian kosong.",
+        "prompt": "動物が好きな2歳{さい}の娘{むすめ}を（　）、先週初めて動物園{どうぶつえん}に連れていった。",
+        "options": [
+          "喜{よろこ}んだら",
+          "喜{よろこ}びたくて",
+          "喜{よろこ}ばせたら",
+          "喜{よろこ}ばせたくて"
+        ],
+        "answer": 3,
+        "meaning": "Karena ingin menyenangkan putri saya yang berusia dua tahun, saya mengajaknya ke kebun binatang untuk pertama kalinya.",
+        "explanation": "喜ばせる adalah bentuk kausatif dari 喜ぶ. 喜ばせたくて berarti “karena ingin membuatnya senang”.",
+        "reasons": [
+          "喜んだら berarti jika seseorang merasa senang. 娘を membutuhkan tindakan transitif di sini.",
+          "喜びたくて berarti subjek sendiri ingin merasa senang.",
+          "喜ばせたら adalah syarat “jika membuatnya senang”.",
+          "喜ばせたくて memberi motif untuk mengajak putrinya."
+        ]
+      },
+      {
+        "id": "T9",
+        "section": "Tata bahasa",
+        "instruction": "Pilih bentuk yang tepat untuk bagian kosong.",
+        "prompt": "最近、バレエを習い始めた。上手に（　）何年かかるかわからないが、頑張{がんば}りたい。",
+        "options": [
+          "踊{おど}れるようにすると",
+          "踊{おど}れるようになっても",
+          "踊{おど}れるようにして",
+          "踊{おど}れるようになるのに"
+        ],
+        "answer": 3,
+        "meaning": "Saya belum tahu berapa tahun yang diperlukan sampai bisa menari balet dengan baik, tapi saya ingin berusaha.",
+        "explanation": "～ようになるのに何年かかる menghubungkan perubahan kemampuan dengan waktu yang diperlukan.",
+        "reasons": [
+          "ようにすると berarti jika mengusahakan agar bisa.",
+          "ようになっても berarti meskipun sudah menjadi bisa.",
+          "ようにして berarti berusaha agar bisa. Bentuk ini tidak langsung menghubungkan target dengan 何年かかる.",
+          "ようになるのに menjawab pertanyaan “berapa lama sampai bisa”."
+        ]
+      },
+      {
+        "id": "T10",
+        "section": "Tata bahasa",
+        "instruction": "Pilih bentuk yang tepat untuk bagian kosong.",
+        "prompt": "うちの犬は散歩{さんぽ}が大好きだが、雨の日はぬれるのが嫌{いや}なようで、散歩{さんぽ}に（　）。",
+        "options": [
+          "行かなくてはいけない",
+          "行きたがらない",
+          "行ってもかまわない",
+          "行くに違{ちが}いない"
+        ],
+        "answer": 1,
+        "meaning": "Anjing saya suka jalan-jalan, tetapi saat hujan ia enggan karena tampaknya tidak suka basah.",
+        "explanation": "～たがらない digunakan untuk menggambarkan keengganan pihak lain dari perilakunya.",
+        "reasons": [
+          "行かなくてはいけない berarti harus pergi.",
+          "行きたがらない berarti terlihat tidak ingin pergi.",
+          "行ってもかまわない berarti boleh pergi.",
+          "行くに違いない berarti pasti pergi."
+        ]
+      },
+      {
+        "id": "T11",
+        "section": "Tata bahasa",
+        "instruction": "Pilih bentuk yang tepat untuk bagian kosong.",
+        "prompt": "（デパートで）~客{きゃく}「すみません、子供服{こどもふく}の売り場は何階{なんがい}ですか。」~店員「5階{かい}（　）。」",
+        "options": [
+          "がございます",
+          "がいらっしゃいます",
+          "でございます",
+          "でいらっしゃいます"
+        ],
+        "answer": 2,
+        "meaning": "Pelanggan menanyakan lantai bagian baju anak. Pegawai menjawab dengan sopan bahwa bagian itu ada di lantai lima.",
+        "explanation": "でございます adalah bentuk sopan dari です. Di sini pegawai mengidentifikasi lantainya.",
+        "reasons": [
+          "がございます menyatakan keberadaan. 5階がございます sekadar menyatakan “ada lantai lima”.",
+          "がいらっしゃいます dipakai untuk menyatakan keberadaan orang yang dihormati.",
+          "5階でございます menjawab pertanyaan “lantai berapa?”.",
+          "でいらっしゃいます merupakan bentuk hormat yang terkait orang atau subjek yang dihormati."
+        ]
+      },
+      {
+        "id": "T12",
+        "section": "Tata bahasa",
+        "instruction": "Pilih bentuk yang tepat untuk bagian kosong.",
+        "prompt": "（家で）~A「夕飯に使う卵{たまご}が足りないから、ちょっとスーパーまで（　）ね。」~B「うん、わかった。」",
+        "options": [
+          "買ってきておく",
+          "買いにきている",
+          "買いにいってくる",
+          "買っていってしまう"
+        ],
+        "answer": 2,
+        "meaning": "Telurnya kurang untuk makan malam. Aku ke supermarket untuk beli telur lalu kembali, ya.",
+        "explanation": "買いにいってくる menyatakan pergi dengan tujuan membeli, lalu kembali ke titik awal.",
+        "reasons": [
+          "買ってきておく menonjolkan membeli terlebih dahulu untuk persiapan.",
+          "買いにきている berarti sudah datang ke tempat itu untuk membeli.",
+          "買いにいってくる cocok dengan kepergian sebentar dan kembali ke rumah.",
+          "買っていってしまう membawa arah menjauh dan nuansa penyelesaian, bukan pola pergi membeli lalu kembali."
+        ]
+      },
+      {
+        "id": "T13",
+        "section": "Tata bahasa",
+        "instruction": "Pilih bentuk yang tepat untuk bagian kosong.",
+        "prompt": "（電話で）~田中{たなか}「もしもし、田中です。山下{やました}さん、今ちょっといいですか。」~山下{やました}「あ、田中さん。私もちょうど田中さんに電話をしようと（　）。」",
+        "options": [
+          "思っていたところでした",
+          "思っているところです",
+          "思っていたからでした",
+          "思っているからです"
+        ],
+        "answer": 0,
+        "meaning": "“Oh, Tanaka. Saya juga tadi persis sedang berpikir hendak menelepon Anda.”",
+        "explanation": "～ようと思っていたところでした menggambarkan niat yang sudah muncul persis sebelum Tanaka menelepon.",
+        "reasons": [
+          "思っていたところでした cocok dengan momen tepat sebelum telepon masuk.",
+          "思っているところです menempatkan proses berpikir pada saat ini, bukan momen tadi.",
+          "思っていたからでした menyatakan alasan di masa lalu dan membutuhkan konteks sebab-akibat.",
+          "思っているからです juga menyatakan alasan, kali ini pada saat ini."
+        ]
+      },
+      {
+        "id": "T14",
+        "section": "Tata bahasa",
+        "instruction": "Susun keempat opsi, lalu pilih yang menempati ★.",
+        "prompt": "私は歌手の石川{いしかわ}あかりが大好きだ。彼女{かのじょ} @★ @ @ @ いないと思う。",
+        "options": [
+          "声がきれいな",
+          "は",
+          "歌手",
+          "ほど"
+        ],
+        "answer": 3,
+        "meaning": "Saya suka penyanyi Akari Ishikawa. Menurut saya, tidak ada penyanyi yang suaranya semerdu dia.",
+        "explanation": "彼女ほど声がきれいな歌手はいないと思う。 Pola ～ほど…はいない menyatakan bahwa tak ada yang mencapai tingkat yang sama.",
+        "reasons": [
+          "声がきれいな menerangkan 歌手.",
+          "は ditempatkan setelah 歌手, sebelum いない.",
+          "歌手 adalah nomina yang diterangkan oleh 声がきれいな.",
+          "ほど langsung mengikuti 彼女 sebagai patokan perbandingan dan mengisi ★."
+        ],
+        "sequence": [
+          3,
+          0,
+          2,
+          1
+        ]
+      },
+      {
+        "id": "T15",
+        "section": "Tata bahasa",
+        "instruction": "Susun keempat opsi, lalu pilih yang menempati ★.",
+        "prompt": "最近は野菜や魚などの食料品も @ @ @★ @ ニュースで知った。",
+        "options": [
+          "人が",
+          "増{ふ}えてきている",
+          "インターネットで買う",
+          "ということを"
+        ],
+        "answer": 1,
+        "meaning": "Saya tahu dari berita bahwa makin banyak orang membeli bahan makanan seperti sayur dan ikan lewat internet.",
+        "explanation": "最近は野菜や魚などの食料品もインターネットで買う人が増えてきているということをニュースで知った。 ～ということを mengubah isi berita menjadi objek 知った.",
+        "reasons": [
+          "人が adalah subjek predikat 増えてきている.",
+          "増えてきている menunjukkan tren jumlah orang yang meningkat dan mengisi ★.",
+          "インターネットで買う menerangkan orang yang dimaksud.",
+          "ということを menutup isi klausa sebelum ニュースで知った."
+        ],
+        "sequence": [
+          2,
+          0,
+          1,
+          3
+        ]
+      },
+      {
+        "id": "T16",
+        "section": "Tata bahasa",
+        "instruction": "Susun keempat opsi, lalu pilih yang menempati ★.",
+        "prompt": "（大学で）~中山{なかやま}「林先輩{はやしせんぱい}、ゼミの発表{はっぴょう}で使う資料{しりょう}を作ったんですが、@ @ @★ @ でしょうか。」~林{はやし}「いいですよ。」",
+        "options": [
+          "もらえない",
+          "ところがあるので",
+          "一度チェックして",
+          "自信{じしん}がない"
+        ],
+        "answer": 2,
+        "meaning": "“Saya kurang yakin pada beberapa bagian dari materi seminar ini. Bisakah Anda memeriksanya sekali?”",
+        "explanation": "自信がないところがあるので、一度チェックしてもらえないでしょうか。 ～てもらえないでしょうか adalah permintaan bantuan yang sopan.",
+        "reasons": [
+          "もらえない mengikuti チェックして dan diikuti でしょうか.",
+          "ところがあるので memperkenalkan alasan, yaitu ada bagian tertentu yang diragukan.",
+          "一度チェックして adalah tindakan yang diminta dan mengisi ★.",
+          "自信がない menerangkan ところ."
+        ],
+        "sequence": [
+          3,
+          1,
+          2,
+          0
+        ]
+      },
+      {
+        "id": "T17",
+        "section": "Tata bahasa",
+        "instruction": "Susun keempat opsi, lalu pilih yang menempati ★.",
+        "prompt": "今朝は急いでいたから、@ @ @★ @ しまった。",
+        "options": [
+          "玄関{げんかん}の電気を消すのを",
+          "きて",
+          "家を出て",
+          "忘{わす}れて"
+        ],
+        "answer": 3,
+        "meaning": "Karena terburu-buru pagi ini, saya keluar rumah dan lupa mematikan lampu di pintu masuk.",
+        "explanation": "家を出て玄関の電気を消すのを忘れてきてしまった。 ～のを忘れる menandai tindakan yang terlupakan.",
+        "reasons": [
+          "玄関の電気を消すのを menyatakan tindakan yang tidak dilakukan.",
+          "きて menyambung 忘れて dengan しまった dan menandai bahwa ia sudah pergi dari tempat itu.",
+          "家を出て diletakkan di awal untuk menyatakan kegiatan sebelum hal yang terlupa disadari.",
+          "忘れて mengikuti objek ～のを dan mengisi ★."
+        ],
+        "sequence": [
+          2,
+          0,
+          3,
+          1
+        ]
+      },
+      {
+        "id": "T18",
+        "section": "Tata bahasa",
+        "instruction": "Susun keempat opsi, lalu pilih yang menempati ★.",
+        "prompt": "読書{どくしょ}が趣味{しゅみ}の友人は、いつどんな本を読んだかを @ @ @★ @ そうだ。",
+        "options": [
+          "必{かなら}ずノートに記録{きろく}する",
+          "忘{わす}れない",
+          "ように",
+          "ことにしている"
+        ],
+        "answer": 0,
+        "meaning": "Teman saya yang gemar membaca selalu mencatat buku yang sudah dibacanya agar tidak lupa.",
+        "explanation": "忘れないように必ずノートに記録することにしているそうだ。 ～ように menyatakan tujuan dan ～ことにしている menyatakan kebiasaan yang ditetapkan sendiri.",
+        "reasons": [
+          "必ずノートに記録する menyatakan tindakan utama dan mengisi ★.",
+          "忘れない menjelaskan hasil yang ingin dipertahankan.",
+          "ように menghubungkan tujuan “agar tidak lupa” dengan tindakan mencatat.",
+          "ことにしている mengikuti bentuk kamus 記録する."
+        ],
+        "sequence": [
+          1,
+          2,
+          0,
+          3
+        ]
+      },
+      {
+        "id": "T19",
+        "section": "Tata bahasa",
+        "instruction": "Pilih isian untuk bagian 19 pada bacaan.",
+        "prompt": "",
+        "options": [
+          "は",
+          "も",
+          "だけ",
+          "しか"
+        ],
+        "answer": 3,
+        "meaning": "Saya hanya tahu SPBU tempat pelanggan mengisi bensin sendiri.",
+        "explanation": "店しか知りませんでした。 ～しか…ない berarti hanya tahu pilihan yang disebutkan. Itu menjelaskan mengapa penulis heran ketika temannya tidak keluar dari mobil.",
+        "reasons": [
+          "は menjadikan SPBU swalayan sebagai topik yang tidak diketahui. Ini bertentangan dengan alur cerita.",
+          "も memberi makna “juga” atau “bahkan” tidak tahu.",
+          "だけ dengan negasi di posisi ini cenderung berarti hanya SPBU swalayan yang tidak ia ketahui.",
+          "しか bersama 知りませんでした menghasilkan makna “hanya tahu SPBU swalayan”."
+        ],
+        "gap": 19
+      },
+      {
+        "id": "T20",
+        "section": "Tata bahasa",
+        "instruction": "Pilih isian untuk bagian 20 pada bacaan.",
+        "prompt": "",
+        "options": [
+          "ただ",
+          "例{たと}えば",
+          "そのうえ",
+          "ところが"
+        ],
+        "answer": 2,
+        "meaning": "Selain mengisi bensin, pegawai lain juga membersihkan jendela mobil.",
+        "explanation": "そのうえ menambahkan layanan baru pada layanan yang sudah disebut.",
+        "reasons": [
+          "ただ dipakai untuk memberi batasan atau catatan tambahan yang bernuansa kontras.",
+          "例えば memperkenalkan contoh dari pernyataan umum.",
+          "そのうえ berarti selain itu atau terlebih lagi.",
+          "ところが menunjukkan kontras dengan dugaan, sedangkan kejadian kedua menambah layanan."
+        ],
+        "gap": 20
+      },
+      {
+        "id": "T21",
+        "section": "Tata bahasa",
+        "instruction": "Pilih isian untuk bagian 21 pada bacaan.",
+        "prompt": "",
+        "options": [
+          "行った",
+          "行ける",
+          "行くような",
+          "行きたかった"
+        ],
+        "answer": 0,
+        "meaning": "Di SPBU yang kami datangi, pegawainya membantu memastikan mobil dapat keluar dengan aman.",
+        "explanation": "私たちが行ったガソリンスタンド menunjuk SPBU tertentu yang sudah mereka kunjungi.",
+        "reasons": [
+          "行った menyatakan kunjungan yang sudah terjadi.",
+          "行ける menyatakan bahwa SPBU itu bisa didatangi.",
+          "行くような menunjuk tempat sejenis yang akan atau biasa didatangi.",
+          "行きたかった menyatakan tempat yang ingin dikunjungi."
+        ],
+        "gap": 21
+      },
+      {
+        "id": "T22",
+        "section": "Tata bahasa",
+        "instruction": "Pilih isian untuk bagian 22 pada bacaan.",
+        "prompt": "",
+        "options": [
+          "いいサービスだろうと思うからです",
+          "いいサービスだと思いました",
+          "いいサービスにするつもりです",
+          "いいサービスにしようとしました"
+        ],
+        "answer": 1,
+        "meaning": "Saya merasa pelayanannya sangat baik.",
+        "explanation": "とてもいいサービスだと思いました adalah kesimpulan pribadi setelah menceritakan layanan yang diterima.",
+        "reasons": [
+          "だろうと思うからです memberi alasan berbasis dugaan. Di sini paragraf ditutup dengan kesan.",
+          "だと思いました menyatakan penilaian setelah mengalami layanan.",
+          "にするつもりです menyatakan niat untuk menjadikannya layanan yang baik.",
+          "にしようとしました menyatakan upaya memperbaiki layanan. Penulis adalah pelanggan."
+        ],
+        "gap": 22
+      }
+      ]
+    }
+  </script>
+  <script>
+    'use strict';
+
+    const bank = JSON.parse(document.getElementById('quiz-data').textContent);
+    const get = (id) => document.getElementById(id);
+    const quiz = get('quiz');
+    const result = get('result');
+    const options = get('options');
+    const explanation = get('explanation');
+    const previous = get('previous');
+    const next = get('next');
+    const answers = new Map();
+    let questions = [];
+    let position = 0;
+
+    // Urutan tampilan diacak, sementara indeks asli tetap menjadi identitas opsi.
+    function shuffled(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function escapeHtml(text) {
+      const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+      return text.replace(/[&<>"']/g, (character) => entities[character]);
+    }
+
+    function japanese(text, activeGap) {
+      return escapeHtml(text)
+        .replace(/([一-龯々]+)\{([ぁ-ゖ・]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>')
+        .replace(/\[([^\]]+)\]/g, '<u>$1</u>')
+        .replace(/ *@★/g, '<span class="blank">★</span>')
+        .replace(/ *@/g, '<span class="blank" aria-label="bagian kosong"></span>')
+        .replace(/ *#(\d+) */g, (_, number) =>
+          `<span class="gap${Number(number) === activeGap ? ' current-gap' : ''}">${number}</span>`)
+        .replaceAll('~', '<br>');
+    }
+
+    function start(focus) {
+      questions = shuffled(bank.questions).map((question) => ({
+        ...question,
+        displayOrder: shuffled(question.options.map((_, index) => index))
+      }));
+      answers.clear();
+      position = 0;
+      renderQuestion(focus);
+    }
+
+    function counts() {
+      const correct = questions.filter((question) => answers.get(question.id) === question.answer).length;
+      return { correct, answered: answers.size };
+    }
+
+    function renderExplanation(question, choice) {
+      const { displayOrder, answer } = question;
+      const displayNumber = (originalIndex) => displayOrder.indexOf(originalIndex) + 1;
+      const heading = choice === answer ? 'Benar' : 'Belum tepat';
+      const sequence = question.sequence
+        ? `<p><strong>Urutan opsi pada layar</strong> ${question.sequence.map(displayNumber).join(' → ')}</p>`
+        : '';
+      const details = displayOrder.map((optionIndex) =>
+        `<li><strong class="quiz-ja" lang="ja">${japanese(question.options[optionIndex])}</strong> — ${escapeHtml(question.reasons[optionIndex])}</li>`
+      ).join('');
+
+      explanation.innerHTML = `
+        <h3>${heading} · Jawaban ${displayNumber(answer)}</h3>
+        ${sequence}
+        <p><strong>Arti</strong> ${escapeHtml(question.meaning)}</p>
+        <p><strong>Alasan</strong> ${escapeHtml(question.explanation)}</p>
+        <ol aria-label="Pembahasan tiap pilihan">${details}</ol>`;
+    }
+
+    function renderQuestion(focus = false) {
+      const question = questions[position];
+      const choice = answers.get(question.id);
+      const checked = choice !== undefined;
+      const { correct, answered } = counts();
+      const progress = get('progress');
+
+      quiz.hidden = false;
+      result.hidden = true;
+      get('position').textContent = `Soal ${position + 1} dari ${questions.length}`;
+      get('score').textContent = `${correct} benar · ${answered} dijawab`;
+      progress.setAttribute('aria-valuemax', questions.length);
+      progress.setAttribute('aria-valuenow', answered);
+      progress.firstElementChild.style.width = `${answered / questions.length * 100}%`;
+      get('category').textContent = question.section;
+      get('question-heading').textContent = question.instruction;
+      get('prompt').hidden = !question.prompt;
+      get('prompt').innerHTML = japanese(question.prompt);
+      get('passage').hidden = !question.gap;
+      if (question.gap) {
+        get('passage').open = true;
+        get('passage-text').innerHTML = `<h3>ガソリンスタンドのサービス</h3><p class="author">アレン　マット</p>` +
+          bank.passage.map((paragraph) => `<p>${japanese(paragraph, question.gap)}</p>`).join('');
+      }
+
+      options.innerHTML = question.displayOrder.map((index, displayIndex) => {
+        const isCorrect = checked && index === question.answer;
+        const isWrong = checked && index === choice && !isCorrect;
+        const state = isCorrect ? 'Benar' : isWrong ? 'Pilihanmu' : '';
+        return `<button type="button" class="option${isCorrect ? ' correct' : ''}${isWrong ? ' wrong' : ''}" data-option="${index}" ${checked ? 'disabled' : ''}>
+          <span class="option-key">${displayIndex + 1}</span><span class="quiz-ja" lang="ja">${japanese(question.options[index])}</span>
+          ${state ? `<span class="option-state">${state}</span>` : ''}
+        </button>`;
+      }).join('');
+
+      explanation.hidden = !checked;
+      if (checked) renderExplanation(question, choice);
+
+      previous.disabled = position === 0;
+      next.textContent = position === questions.length - 1 ? 'Lihat ringkasan' : checked ? 'Soal berikutnya' : 'Lewati';
+      if (focus) {
+        get('question-card').scrollIntoView({ block: 'start' });
+        get('question-heading').focus({ preventScroll: true });
+      }
+    }
+
+    function showResult() {
+      const { correct, answered } = counts();
+      quiz.hidden = true;
+      result.hidden = false;
+      get('result-score').innerHTML = `<strong class="score">${correct} / ${questions.length}</strong>${answered} dijawab · ${questions.length - answered} belum dijawab`;
+      result.scrollIntoView({ block: 'center' });
+      get('result-heading').focus({ preventScroll: true });
+    }
+
+    options.addEventListener('click', (event) => {
+      const option = event.target.closest('button[data-option]');
+      const question = questions[position];
+      if (!option || answers.has(question.id)) return;
+      answers.set(question.id, Number(option.dataset.option));
+      renderQuestion();
+      explanation.focus();
+    });
+
+    previous.addEventListener('click', () => {
+      position--;
+      renderQuestion(true);
+    });
+
+    next.addEventListener('click', () => {
+      if (position === questions.length - 1) {
+        showResult();
+      } else {
+        position++;
+        renderQuestion(true);
+      }
+    });
+
+    get('review').addEventListener('click', () => {
+      const firstUnanswered = questions.findIndex((question) => !answers.has(question.id));
+      position = firstUnanswered === -1 ? 0 : firstUnanswered;
+      renderQuestion(true);
+    });
+    get('restart').addEventListener('click', () => start(true));
+    get('play-again').addEventListener('click', () => start(true));
+    start();
+  </script>
+</body>
+</html>
