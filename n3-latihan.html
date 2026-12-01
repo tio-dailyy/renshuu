@@ -4,13 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#9f2f2f">
-  <meta name="description" content="Latihan 57 soal JLPT N3 dengan furigana dan pembahasan tiap opsi dalam bahasa Indonesia.">
+  <meta name="description" content="Latihan JLPT N3 dengan furigana dan pembahasan tiap opsi dalam bahasa Indonesia.">
   <link rel="icon" href="n3-icon.svg">
   <link rel="stylesheet" href="n3.css">
   <title>Latihan JLPT N3 · Renshuu</title>
   <style>
     main.quiz-shell { margin: clamp(18px, 4vw, 34px) auto 4rem; }
     .practice-title { font-size: clamp(1.8rem, 6vw, 2.6rem); margin: 0 0 .85rem; }
+    .version-links { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; }
+    .version-links a { display: inline-flex; align-items: center; text-decoration: none; }
+    .version-links a[aria-current="page"] { border-color: var(--red); background: var(--red); color: white; }
     .quiz-top { gap: .7rem 1rem; flex-wrap: wrap; font-size: .9rem; }
     .quiz-top p { margin: 0; }
     #question-card { margin-top: 14px; scroll-margin-top: 86px; }
@@ -39,6 +42,8 @@
     .button:disabled { cursor: default; opacity: .55; box-shadow: none; }
     .button:focus-visible, .option:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
     .explanation h3 { margin: 0 0 .5rem; font-size: 1.12rem; }
+    .explanation.incorrect { border-color: var(--red); background: #fff0ef; }
+    .explanation.incorrect h3 { color: var(--red2); }
     .explanation p { margin: .5rem 0; }
     .explanation ol { padding-left: 1.5rem; margin-bottom: 0; }
     .explanation li { margin: .6rem 0; padding-left: .2rem; }
@@ -61,12 +66,17 @@
       <span class="brand-mark">N3</span>
       <span><span lang="ja">合格ルート</span><small>Renshuu</small></span>
     </a>
-    <button class="button ghost" id="restart" type="button">Acak ulang</button>
+    <button class="button ghost" id="restart" type="button" disabled>Acak ulang</button>
   </header>
   <main class="quiz-shell">
-    <p class="eyebrow">JLPT N3 · 2023-2</p>
+    <p class="eyebrow" id="edition">JLPT N3 · 2023-2</p>
     <h1 class="practice-title">Latihan soal N3</h1>
+    <nav class="version-links" aria-label="Set soal">
+      <a class="button ghost" id="version-1" href="n3-latihan.html" aria-current="page">Versi 1</a>
+      <a class="button ghost" id="version-2" href="n3-latihan.html?versi=2">Versi 2</a>
+    </nav>
     <noscript><p>Aktifkan JavaScript untuk mengacak soal dan memeriksa jawaban.</p></noscript>
+    <p id="load-error" role="alert" hidden>Soal gagal dimuat. Coba muat ulang halaman.</p>
     <section id="quiz" aria-label="Latihan soal" hidden>
       <div class="quiz-top">
         <p id="position"></p>
@@ -78,7 +88,7 @@
         <h2 id="question-heading" tabindex="-1"></h2>
         <div class="question" id="prompt" lang="ja"></div>
         <details class="passage" id="passage" open hidden>
-          <summary>Bacaan untuk soal 19–22</summary>
+          <summary id="passage-label">Bacaan untuk soal 19–22</summary>
           <div class="quiz-ja" id="passage-text" lang="ja"></div>
         </details>
         <div class="options" id="options" role="group" aria-label="Pilihan jawaban"></div>
@@ -1343,11 +1353,15 @@
       ]
     }
   </script>
+  <script src="n3-latihan-v2-data.js"></script>
   <script>
     'use strict';
 
-    const bank = JSON.parse(document.getElementById('quiz-data').textContent);
     const get = (id) => document.getElementById(id);
+    const version2 = new URLSearchParams(location.search).get('versi') === '2';
+    const bank = version2
+      ? (typeof version2Bank === 'undefined' ? null : version2Bank)
+      : JSON.parse(get('quiz-data').textContent);
     const quiz = get('quiz');
     const result = get('result');
     const options = get('options');
@@ -1402,7 +1416,9 @@
     function renderExplanation(question, choice) {
       const { displayOrder, answer } = question;
       const displayNumber = (originalIndex) => displayOrder.indexOf(originalIndex) + 1;
-      const heading = choice === answer ? 'Benar' : 'Belum tepat';
+      const correct = choice === answer;
+      const heading = correct ? 'Benar' : 'Belum tepat';
+      explanation.classList.toggle('incorrect', !correct);
       const sequence = question.sequence
         ? `<p><strong>Urutan opsi pada layar</strong> ${question.sequence.map(displayNumber).join(' → ')}</p>`
         : '';
@@ -1439,8 +1455,17 @@
       get('passage').hidden = !question.gap;
       if (question.gap) {
         get('passage').open = true;
-        get('passage-text').innerHTML = `<h3>ガソリンスタンドのサービス</h3><p class="author">アレン　マット</p>` +
-          bank.passage.map((paragraph) => `<p>${japanese(paragraph, question.gap)}</p>`).join('');
+        const passage = version2 ? bank.passages[Math.floor((question.gap - 1) / 5)] : {
+          label: 'Bacaan untuk soal 19–22',
+          title: 'ガソリンスタンドのサービス',
+          author: 'アレン　マット',
+          paragraphs: bank.passage
+        };
+        get('passage-label').textContent = passage.label;
+        const title = passage.title ? `<h3>${escapeHtml(passage.title)}</h3>` : '';
+        const author = passage.author ? `<p class="author">${escapeHtml(passage.author)}</p>` : '';
+        get('passage-text').innerHTML = title + author +
+          passage.paragraphs.map((paragraph) => `<p>${japanese(paragraph, question.gap)}</p>`).join('');
       }
 
       options.innerHTML = question.displayOrder.map((index, displayIndex) => {
@@ -1503,7 +1528,18 @@
     });
     get('restart').addEventListener('click', () => start(true));
     get('play-again').addEventListener('click', () => start(true));
-    start();
+    if (version2) {
+      get('edition').textContent = 'JLPT N3 · Tata bahasa';
+      get('version-1').removeAttribute('aria-current');
+      get('version-2').setAttribute('aria-current', 'page');
+      document.title = 'Latihan JLPT N3 Versi 2 · Renshuu';
+    }
+    if (bank) {
+      get('restart').disabled = false;
+      start();
+    } else {
+      get('load-error').hidden = false;
+    }
   </script>
 </body>
 </html>
