@@ -14,6 +14,12 @@
     .version-links { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; }
     .version-links a { display: inline-flex; align-items: center; text-decoration: none; }
     .version-links a[aria-current="page"] { border-color: var(--red); background: var(--red); color: white; }
+    .sync-status { margin: 0 0 .75rem; color: var(--muted); }
+    .history { margin: 1rem 0; }
+    .history summary { cursor: pointer; font-weight: 800; }
+    .history table { width: 100%; border-collapse: collapse; margin-top: .7rem; }
+    .history th, .history td { padding: .45rem .25rem; border-bottom: 1px solid var(--line); text-align: right; }
+    .history th:first-child, .history td:first-child { text-align: left; }
     .quiz-top { gap: .7rem 1rem; flex-wrap: wrap; font-size: .9rem; }
     .quiz-top p { margin: 0; }
     #question-card { margin-top: 14px; scroll-margin-top: 86px; }
@@ -37,7 +43,7 @@
     .option .quiz-ja { font-size: 1.03rem; line-height: 1.7; }
     .option-state { margin-left: auto; font-size: .78rem; font-weight: 900; color: var(--green); }
     .option.wrong .option-state { color: var(--red); }
-    .quiz-footer { position: static; padding: 0; background: none; }
+    .quiz-footer { justify-content: flex-end; position: static; padding: 0; background: none; }
     .button { min-height: 44px; }
     .button:disabled { cursor: default; opacity: .55; box-shadow: none; }
     .button:focus-visible, .option:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
@@ -66,17 +72,19 @@
       <span class="brand-mark">N3</span>
       <span><span lang="ja">合格ルート</span><small>Renshuu</small></span>
     </a>
-    <button class="button ghost" id="restart" type="button" disabled>Acak ulang</button>
+    <a class="button ghost" id="cloud-link" href="https://renshuu-n3-progress.quirkyjaguar2.chatgpt.site/n3-latihan.html" hidden>Sinkron antarperangkat</a>
   </header>
   <main class="quiz-shell">
     <p class="eyebrow" id="edition">JLPT N3 · 2023-2</p>
     <h1 class="practice-title">Latihan soal N3</h1>
     <nav class="version-links" aria-label="Set soal">
-      <a class="button ghost" id="version-1" href="n3-latihan.html" aria-current="page">Versi 1</a>
+      <a class="button ghost" id="version-1" href="n3-latihan.html?versi=1">Versi 1</a>
       <a class="button ghost" id="version-2" href="n3-latihan.html?versi=2">Versi 2</a>
     </nav>
     <noscript><p>Aktifkan JavaScript untuk mengacak soal dan memeriksa jawaban.</p></noscript>
-    <p id="load-error" role="alert" hidden>Soal gagal dimuat. Coba muat ulang halaman.</p>
+    <p class="sync-status" id="sync-status" role="status"></p>
+    <a id="sign-in" hidden>Masuk dengan ChatGPT</a>
+    <button class="button ghost" id="retry" type="button" hidden>Coba lagi</button>
     <section id="quiz" aria-label="Latihan soal" hidden>
       <div class="quiz-top">
         <p id="position"></p>
@@ -86,6 +94,7 @@
       <article class="card" id="question-card">
         <p class="eyebrow" id="category"></p>
         <h2 id="question-heading" tabindex="-1"></h2>
+        <p class="sync-status" id="question-progress"></p>
         <div class="question" id="prompt" lang="ja"></div>
         <details class="passage" id="passage" open hidden>
           <summary id="passage-label">Bacaan untuk soal 19–22</summary>
@@ -94,19 +103,17 @@
         <div class="options" id="options" role="group" aria-label="Pilihan jawaban"></div>
         <div class="explanation" id="explanation" role="region" aria-label="Pembahasan" tabindex="-1" hidden></div>
         <footer class="quiz-footer">
-          <button class="button ghost" id="previous" type="button">Sebelumnya</button>
           <button class="button" id="next" type="button">Soal berikutnya</button>
         </footer>
       </article>
     </section>
-    <section class="card result" id="result" aria-labelledby="result-heading" hidden>
-      <h2 id="result-heading" tabindex="-1">Ringkasan latihan</h2>
-      <p id="result-score"></p>
-      <div class="actions">
-        <button class="button ghost" id="review" type="button">Kembali ke soal</button>
-        <button class="button" id="play-again" type="button">Mulai sesi baru</button>
-      </div>
-    </section>
+    <details class="card history" id="history" hidden>
+      <summary>Riwayat per soal</summary>
+      <table>
+        <thead><tr><th scope="col">Soal</th><th scope="col">Dikerjakan</th><th scope="col">Benar</th><th scope="col">Salah</th></tr></thead>
+        <tbody id="history-rows"></tbody>
+      </table>
+    </details>
   </main>
 
   <!-- Soal ditranskripsikan dari video. Kunci menggunakan indeks opsi sumber (mulai dari 0). -->
@@ -293,10 +300,10 @@
         "instruction": "Pilih kanji untuk kata yang digarisbawahi.",
         "prompt": "次{つぎ}の駅で[おりましょう]。",
         "options": [
-          "停りましょう",
-          "乗りましょう",
-          "降りましょう",
-          "移りましょう"
+          "停{と}りましょう",
+          "乗{の}りましょう",
+          "降{お}りましょう",
+          "移{うつ}りましょう"
         ],
         "answer": 2,
         "meaning": "Mari turun di stasiun berikutnya.",
@@ -314,10 +321,10 @@
         "instruction": "Pilih kanji untuk kata yang digarisbawahi.",
         "prompt": "いつも7時には[きたく]している。",
         "options": [
-          "着宅",
-          "帰室",
-          "帰宅",
-          "着室"
+          "着宅{ちゃくたく}",
+          "帰室{きしつ}",
+          "帰宅{きたく}",
+          "着室{ちゃくしつ}"
         ],
         "answer": 2,
         "meaning": "Saya biasanya sudah pulang ke rumah pukul tujuh.",
@@ -335,10 +342,10 @@
         "instruction": "Pilih kanji untuk kata yang digarisbawahi.",
         "prompt": "野菜を[こまかく]切ってください。",
         "options": [
-          "角かく",
-          "平かく",
-          "丸かく",
-          "細かく"
+          "角{かど}かく",
+          "平{たい}かく",
+          "丸{まる}かく",
+          "細{こま}かく"
         ],
         "answer": 3,
         "meaning": "Tolong potong sayurannya kecil-kecil.",
@@ -356,10 +363,10 @@
         "instruction": "Pilih kanji untuk kata yang digarisbawahi.",
         "prompt": "[ほうりつ]を守{まも}ってください。",
         "options": [
-          "法律",
-          "法則",
-          "規則",
-          "規律"
+          "法律{ほうりつ}",
+          "法則{ほうそく}",
+          "規則{きそく}",
+          "規律{きりつ}"
         ],
         "answer": 0,
         "meaning": "Tolong patuhi hukum.",
@@ -377,10 +384,10 @@
         "instruction": "Pilih kanji untuk kata yang digarisbawahi.",
         "prompt": "袋{ふくろ}の中は[から]でした。",
         "options": [
-          "無",
-          "空",
-          "欠",
-          "穴"
+          "無{む}",
+          "空{から}",
+          "欠{けつ}",
+          "穴{あな}"
         ],
         "answer": 1,
         "meaning": "Kantong itu kosong.",
@@ -398,10 +405,10 @@
         "instruction": "Pilih kanji untuk kata yang digarisbawahi.",
         "prompt": "今日の[かいひ]は3,000円です。",
         "options": [
-          "会賃",
-          "会費",
-          "回費",
-          "回賃"
+          "会賃{かいちん}",
+          "会費{かいひ}",
+          "回費{かいひ}",
+          "回賃{かいちん}"
         ],
         "answer": 1,
         "meaning": "Biaya keikutsertaan hari ini 3.000 yen.",
@@ -651,9 +658,9 @@
         "prompt": "皆{みな}さん、[避難{ひなん}して]ください。",
         "options": [
           "ならんで",
-          "入って",
+          "入{はい}って",
           "にげて",
-          "急いで"
+          "急{いそ}いで"
         ],
         "answer": 2,
         "meaning": "Semuanya, tolong mengungsi.",
@@ -692,9 +699,9 @@
         "instruction": "Pilih arti yang paling dekat dengan kata yang digarisbawahi.",
         "prompt": "私が何を言っても、彼{かれ}はずっと[だまっていた]。",
         "options": [
-          "話さなかった",
+          "話{はな}さなかった",
           "笑{わら}わなかった",
-          "動かなかった",
+          "動{うご}かなかった",
           "怒{おこ}らなかった"
         ],
         "answer": 0,
@@ -734,7 +741,7 @@
         "instruction": "Pilih arti yang paling dekat dengan kata yang digarisbawahi.",
         "prompt": "お店の人が[配達{はいたつ}して]くれた。",
         "options": [
-          "組み立てて",
+          "組{く}み立{た}てて",
           "手伝{てつだ}って",
           "貸{か}して",
           "届{とど}けて"
@@ -755,10 +762,10 @@
         "instruction": "Pilih penggunaan kata yang tepat.",
         "prompt": "診察{しんさつ}",
         "options": [
-          "警察{けいさつ}は事件{じけん}があった場所を注意深{ちゅういぶか}く[診察{しんさつ}した]。",
-          "中学時代に星の動きを[診察{しんさつ}して]記録{きろく}をつけていた。",
-          "担任{たんにん}の先生は生徒{せいと}から相談{そうだん}を受け、丁寧{ていねい}に[診察{しんさつ}した]。",
-          "母は医者で、毎日たくさんの患者{かんじゃ}を[診察{しんさつ}して]いる。"
+          "警察{けいさつ}は事件{じけん}があった場所{ばしょ}を注意深{ちゅういぶか}く[診察{しんさつ}した]。",
+          "中学{ちゅうがく}時代{じだい}に星{ほし}の動{うご}きを[診察{しんさつ}して]記録{きろく}をつけていた。",
+          "担任{たんにん}の先生{せんせい}は生徒{せいと}から相談{そうだん}を受{う}け、丁寧{ていねい}に[診察{しんさつ}した]。",
+          "母{はは}は医者{いしゃ}で、毎日{まいにち}たくさんの患者{かんじゃ}を[診察{しんさつ}して]いる。"
         ],
         "answer": 3,
         "meaning": "Ibu saya dokter dan memeriksa banyak pasien setiap hari.",
@@ -776,10 +783,10 @@
         "instruction": "Pilih penggunaan kata yang tepat.",
         "prompt": "行き先",
         "options": [
-          "教師{きょうし}になるという[行き先]のために、毎日頑張{がんば}っている。",
-          "実験{じっけん}の[行き先]が、思っていたことと違{ちが}ってびっくりした。",
-          "次{つぎ}の旅行の[行き先]を、今夜家族で話し合うつもりだ。",
-          "この映画は見たことがあるので、内容{ないよう}の[行き先]は知っている。"
+          "教師{きょうし}になるという[行{い}き先{さき}]のために、毎日頑張{がんば}っている。",
+          "実験{じっけん}の[行{い}き先{さき}]が、思{おも}っていたことと違{ちが}ってびっくりした。",
+          "次{つぎ}の旅行{りょこう}の[行{い}き先{さき}]を、今夜{こんや}家族{かぞく}で話{はな}し合{あ}うつもりだ。",
+          "この映画{えいが}は見{み}たことがあるので、内容{ないよう}の[行{い}き先{さき}]は知{し}っている。"
         ],
         "answer": 2,
         "meaning": "Malam ini saya akan membicarakan tujuan perjalanan berikutnya dengan keluarga.",
@@ -797,10 +804,10 @@
         "instruction": "Pilih penggunaan kata yang tepat.",
         "prompt": "取り消す",
         "options": [
-          "床{ゆか}に落ちている大きなごみを[取り消して]から、掃除機{そうじき}を使った。",
-          "サッカーの後、シャワーを浴{あ}びて汗{あせ}を[取り消した]。",
-          "このパンはかびが生えているので、もう[取り消した]ほうがいい。",
-          "都合{つごう}が悪くなったので、レストランの予約を[取り消した]。"
+          "床{ゆか}に落{お}ちている大{おお}きなごみを[取{と}り消{け}して]から、掃除機{そうじき}を使{つか}った。",
+          "サッカーの後{あと}、シャワーを浴{あ}びて汗{あせ}を[取{と}り消{け}した]。",
+          "このパンはかびが生{は}えているので、もう[取{と}り消{け}した]ほうがいい。",
+          "都合{つごう}が悪{わる}くなったので、レストランの予約{よやく}を[取{と}り消{け}した]。"
         ],
         "answer": 3,
         "meaning": "Karena ada halangan, saya membatalkan reservasi restoran.",
@@ -818,10 +825,10 @@
         "instruction": "Pilih penggunaan kata yang tepat.",
         "prompt": "共通{きょうつう}",
         "options": [
-          "父は休みの日も、いつもと[共通{きょうつう}の]時間に寝{ね}ることが多い。",
-          "娘{むすめ}と息子{むすこ}は、[共通{きょうつう}の]趣味{しゅみ}を持っていて、とても仲{なか}がいい。",
-          "私と姉は、周{まわ}りの人から[共通{きょうつう}の]顔だとよく言われる。",
-          "あしたも今日と[共通{きょうつう}の]気温{きおん}で、暖{あたた}かいそうだ。"
+          "父{ちち}は休{やす}みの日{ひ}も、いつもと[共通{きょうつう}の]時間{じかん}に寝{ね}ることが多{おお}い。",
+          "娘{むすめ}と息子{むすこ}は、[共通{きょうつう}の]趣味{しゅみ}を持{も}っていて、とても仲{なか}がいい。",
+          "私{わたし}と姉{あね}は、周{まわ}りの人{ひと}から[共通{きょうつう}の]顔{かお}だとよく言{い}われる。",
+          "あしたも今日{きょう}と[共通{きょうつう}の]気温{きおん}で、暖{あたた}かいそうだ。"
         ],
         "answer": 1,
         "meaning": "Anak perempuan dan anak laki-lakinya punya hobi yang sama dan akrab sekali.",
@@ -839,10 +846,10 @@
         "instruction": "Pilih penggunaan kata yang tepat.",
         "prompt": "詰{つ}める",
         "options": [
-          "旅行に持っていく物をスーツケースに[詰{つ}めて]おきます。",
-          "味が薄{うす}かったので、スープに塩{しお}とこしょうを[詰{つ}めました]。",
-          "お客さんのコップに水を[詰{つ}めて]ください。",
-          "時々窓{まど}を開けて、部屋の中に新鮮{しんせん}な空気を[詰{つ}めた]。"
+          "旅行{りょこう}に持{も}っていく物{もの}をスーツケースに[詰{つ}めて]おきます。",
+          "味{あじ}が薄{うす}かったので、スープに塩{しお}とこしょうを[詰{つ}めました]。",
+          "お客{きゃく}さんのコップに水{みず}を[詰{つ}めて]ください。",
+          "時々窓{まど}を開{あ}けて、部屋{へや}の中{なか}に新鮮{しんせん}な空気{くうき}を[詰{つ}めた]。"
         ],
         "answer": 0,
         "meaning": "Saya akan mengepak barang untuk perjalanan ke dalam koper.",
@@ -924,9 +931,9 @@
         "prompt": "中学生のころから留学{りゅうがく}したいと思っていた日本に、（　）留学{りゅうがく}できることになった。",
         "options": [
           "どうか",
-          "決して",
+          "決{けっ}して",
           "ついに",
-          "今にも"
+          "今{いま}にも"
         ],
         "answer": 2,
         "meaning": "Akhirnya saya mendapat kesempatan belajar di Jepang, sesuatu yang saya inginkan sejak SMP.",
@@ -965,10 +972,10 @@
         "instruction": "Pilih bentuk yang tepat untuk bagian kosong.",
         "prompt": "来月から大学の近くで一人暮{ひとりぐ}らしを始める。通学のしやすさを（　）、大学まで歩いて通{かよ}える所にした。",
         "options": [
-          "考えるように",
-          "考えて",
-          "考えたのに",
-          "考えるのか"
+          "考{かんが}えるように",
+          "考{かんが}えて",
+          "考{かんが}えたのに",
+          "考{かんが}えるのか"
         ],
         "answer": 1,
         "meaning": "Karena mempertimbangkan kemudahan berangkat kuliah, saya memilih tempat yang bisa ditempuh dengan berjalan kaki ke kampus.",
@@ -986,10 +993,10 @@
         "instruction": "Pilih bentuk yang tepat untuk bagian kosong.",
         "prompt": "実家からみかんがたくさん送られてきた。一人では全部{ぜんぶ}（　）と思ったので、友達{ともだち}に半分あげた。",
         "options": [
-          "食べられそうにない",
-          "食べられなくなる",
-          "食べられるだろう",
-          "食べられたほうがいい"
+          "食{た}べられそうにない",
+          "食{た}べられなくなる",
+          "食{た}べられるだろう",
+          "食{た}べられたほうがいい"
         ],
         "answer": 0,
         "meaning": "Saya pikir sepertinya tidak sanggup menghabiskan semua jeruk sendirian, jadi saya berikan separuhnya kepada teman.",
@@ -1049,10 +1056,10 @@
         "instruction": "Pilih bentuk yang tepat untuk bagian kosong.",
         "prompt": "うちの犬は散歩{さんぽ}が大好きだが、雨の日はぬれるのが嫌{いや}なようで、散歩{さんぽ}に（　）。",
         "options": [
-          "行かなくてはいけない",
-          "行きたがらない",
-          "行ってもかまわない",
-          "行くに違{ちが}いない"
+          "行{い}かなくてはいけない",
+          "行{い}きたがらない",
+          "行{い}ってもかまわない",
+          "行{い}くに違{ちが}いない"
         ],
         "answer": 1,
         "meaning": "Anjing saya suka jalan-jalan, tetapi saat hujan ia enggan karena tampaknya tidak suka basah.",
@@ -1091,10 +1098,10 @@
         "instruction": "Pilih bentuk yang tepat untuk bagian kosong.",
         "prompt": "（家で）~A「夕飯に使う卵{たまご}が足りないから、ちょっとスーパーまで（　）ね。」~B「うん、わかった。」",
         "options": [
-          "買ってきておく",
-          "買いにきている",
-          "買いにいってくる",
-          "買っていってしまう"
+          "買{か}ってきておく",
+          "買{か}いにきている",
+          "買{か}いにいってくる",
+          "買{か}っていってしまう"
         ],
         "answer": 2,
         "meaning": "Telurnya kurang untuk makan malam. Aku ke supermarket untuk beli telur lalu kembali, ya.",
@@ -1112,10 +1119,10 @@
         "instruction": "Pilih bentuk yang tepat untuk bagian kosong.",
         "prompt": "（電話で）~田中{たなか}「もしもし、田中です。山下{やました}さん、今ちょっといいですか。」~山下{やました}「あ、田中さん。私もちょうど田中さんに電話をしようと（　）。」",
         "options": [
-          "思っていたところでした",
-          "思っているところです",
-          "思っていたからでした",
-          "思っているからです"
+          "思{おも}っていたところでした",
+          "思{おも}っているところです",
+          "思{おも}っていたからでした",
+          "思{おも}っているからです"
         ],
         "answer": 0,
         "meaning": "“Oh, Tanaka. Saya juga tadi persis sedang berpikir hendak menelepon Anda.”",
@@ -1133,9 +1140,9 @@
         "instruction": "Susun keempat opsi, lalu pilih yang menempati ★.",
         "prompt": "私は歌手の石川{いしかわ}あかりが大好きだ。彼女{かのじょ} @★ @ @ @ いないと思う。",
         "options": [
-          "声がきれいな",
+          "声{こえ}がきれいな",
           "は",
-          "歌手",
+          "歌手{かしゅ}",
           "ほど"
         ],
         "answer": 3,
@@ -1160,9 +1167,9 @@
         "instruction": "Susun keempat opsi, lalu pilih yang menempati ★.",
         "prompt": "最近は野菜や魚などの食料品も @ @ @★ @ ニュースで知った。",
         "options": [
-          "人が",
+          "人{ひと}が",
           "増{ふ}えてきている",
-          "インターネットで買う",
+          "インターネットで買{か}う",
           "ということを"
         ],
         "answer": 1,
@@ -1189,7 +1196,7 @@
         "options": [
           "もらえない",
           "ところがあるので",
-          "一度チェックして",
+          "一{いち}度{ど}チェックして",
           "自信{じしん}がない"
         ],
         "answer": 2,
@@ -1214,9 +1221,9 @@
         "instruction": "Susun keempat opsi, lalu pilih yang menempati ★.",
         "prompt": "今朝は急いでいたから、@ @ @★ @ しまった。",
         "options": [
-          "玄関{げんかん}の電気を消すのを",
+          "玄関{げんかん}の電気{でんき}を消{け}すのを",
           "きて",
-          "家を出て",
+          "家{いえ}を出{で}て",
           "忘{わす}れて"
         ],
         "answer": 3,
@@ -1312,10 +1319,10 @@
         "instruction": "Pilih isian untuk bagian 21 pada bacaan.",
         "prompt": "",
         "options": [
-          "行った",
-          "行ける",
-          "行くような",
-          "行きたかった"
+          "行{い}った",
+          "行{い}ける",
+          "行{い}くような",
+          "行{い}きたかった"
         ],
         "answer": 0,
         "meaning": "Di SPBU yang kami datangi, pegawainya membantu memastikan mobil dapat keluar dengan aman.",
@@ -1334,8 +1341,8 @@
         "instruction": "Pilih isian untuk bagian 22 pada bacaan.",
         "prompt": "",
         "options": [
-          "いいサービスだろうと思うからです",
-          "いいサービスだと思いました",
+          "いいサービスだろうと思{おも}うからです",
+          "いいサービスだと思{おも}いました",
           "いいサービスにするつもりです",
           "いいサービスにしようとしました"
         ],
@@ -1354,32 +1361,77 @@
     }
   </script>
   <script src="n3-latihan-v2-data.js"></script>
-  <script>
-    'use strict';
+  <script type="module">
+    import { emptyProgress, transition } from './n3-progress-engine.mjs';
 
     const get = (id) => document.getElementById(id);
-    const version2 = new URLSearchParams(location.search).get('versi') === '2';
-    const bank = version2
-      ? (typeof version2Bank === 'undefined' ? null : version2Bank)
-      : JSON.parse(get('quiz-data').textContent);
+    const banks = { '1': JSON.parse(get('quiz-data').textContent), '2': version2Bank };
+    const hosted = document.body.hasAttribute('data-cloud-progress');
+    const storageKey = 'renshuu-n3-progress-v1';
+    const explicitVersion = new URLSearchParams(location.search).get('versi');
     const quiz = get('quiz');
-    const result = get('result');
     const options = get('options');
     const explanation = get('explanation');
-    const previous = get('previous');
     const next = get('next');
-    const answers = new Map();
-    let questions = [];
-    let position = 0;
+    let progress;
+    let version;
+    let sending = false;
+    let retryAction = { type: 'open' };
 
-    // Urutan tampilan diacak, sementara indeks asli tetap menjadi identitas opsi.
-    function shuffled(items) {
-      const copy = [...items];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
+    function readLocal() {
+      try {
+        return JSON.parse(localStorage.getItem(storageKey)) ?? emptyProgress();
+      } catch {
+        return emptyProgress();
       }
-      return copy;
+    }
+
+    async function readCloud(action) {
+      const response = action
+        ? await fetch('/api/n3-progress', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(action)
+          })
+        : await fetch('/api/n3-progress', { cache: 'no-store' });
+      if (response.status === 401) {
+        get('sign-in').href = '/signin-with-chatgpt?return_to=' + encodeURIComponent(location.pathname + location.search);
+        get('sign-in').hidden = false;
+      }
+      if (!response.ok) throw new Error('Progress request failed');
+      return response.json();
+    }
+
+    async function apply(action, focus) {
+      if (sending) return;
+      sending = true;
+      retryAction = action;
+      get('retry').hidden = true;
+      next.disabled = true;
+      options.querySelectorAll('button').forEach((button) => { button.disabled = true; });
+      get('sync-status').textContent = hosted ? 'Menyinkronkan progres…' : 'Progres disimpan di perangkat ini.';
+      try {
+        if (hosted) {
+          if (!version) {
+            const state = await readCloud();
+            version = ['1', '2'].includes(explicitVersion) ? explicitVersion : state.lastVersion;
+          }
+          progress = await readCloud({ ...action, version });
+        } else {
+          const state = readLocal();
+          version ??= ['1', '2'].includes(explicitVersion) ? explicitVersion : state.lastVersion;
+          transition(state, version, action, banks[version].questions);
+          progress = state;
+          localStorage.setItem(storageKey, JSON.stringify(state));
+        }
+        get('sync-status').textContent = hosted ? 'Progres tersinkron ke akun ChatGPT.' : 'Progres disimpan di perangkat ini.';
+        renderQuestion(focus);
+      } catch {
+        get('sync-status').textContent = hosted ? 'Progres belum tersinkron. Coba lagi.' : 'Progres tidak bisa disimpan di perangkat ini. Coba lagi.';
+        get('retry').hidden = false;
+      } finally {
+        sending = false;
+      }
     }
 
     function escapeHtml(text) {
@@ -1389,28 +1441,13 @@
 
     function japanese(text, activeGap) {
       return escapeHtml(text)
-        .replace(/([一-龯々]+)\{([ぁ-ゖ・]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>')
+        .replace(/([一-龯々]+)\{([ぁ-ゖ・ーゝゞ]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>')
         .replace(/\[([^\]]+)\]/g, '<u>$1</u>')
         .replace(/ *@★/g, '<span class="blank">★</span>')
         .replace(/ *@/g, '<span class="blank" aria-label="bagian kosong"></span>')
         .replace(/ *#(\d+) */g, (_, number) =>
           `<span class="gap${Number(number) === activeGap ? ' current-gap' : ''}">${number}</span>`)
         .replaceAll('~', '<br>');
-    }
-
-    function start(focus) {
-      questions = shuffled(bank.questions).map((question) => ({
-        ...question,
-        displayOrder: shuffled(question.options.map((_, index) => index))
-      }));
-      answers.clear();
-      position = 0;
-      renderQuestion(focus);
-    }
-
-    function counts() {
-      const correct = questions.filter((question) => answers.get(question.id) === question.answer).length;
-      return { correct, answered: answers.size };
     }
 
     function renderExplanation(question, choice) {
@@ -1434,20 +1471,44 @@
         <ol aria-label="Pembahasan tiap pilihan">${details}</ol>`;
     }
 
-    function renderQuestion(focus = false) {
-      const question = questions[position];
-      const choice = answers.get(question.id);
-      const checked = choice !== undefined;
-      const { correct, answered } = counts();
-      const progress = get('progress');
+    function label(question) {
+      const id = question.id.replace(/^V2-/, '');
+      const type = { K: 'Kosakata', T: 'Tata bahasa', A: 'Lengkapi kalimat', B: 'Susun kalimat', C: 'Lengkapi bacaan' };
+      return `${type[id[0]]} ${id.slice(1)}`;
+    }
+
+    function renderQuestion(focus) {
+      const bank = banks[version];
+      const set = progress.sets[version];
+      const current = set.current;
+      const item = bank.questions.find((question) => question.id === current.question);
+      const question = { ...item, displayOrder: current.order };
+      const choice = current.choice;
+      const checked = choice !== null;
+      const seen = Object.keys(set.counts).length;
+      const totals = Object.values(set.counts).reduce((sum, stat) => ({
+        correct: sum.correct + stat.correct, wrong: sum.wrong + stat.wrong
+      }), { correct: 0, wrong: 0 });
+      const bar = get('progress');
+      const stat = set.counts[item.id] ?? { correct: 0, wrong: 0 };
 
       quiz.hidden = false;
-      result.hidden = true;
-      get('position').textContent = `Soal ${position + 1} dari ${questions.length}`;
-      get('score').textContent = `${correct} benar · ${answered} dijawab`;
-      progress.setAttribute('aria-valuemax', questions.length);
-      progress.setAttribute('aria-valuenow', answered);
-      progress.firstElementChild.style.width = `${answered / questions.length * 100}%`;
+      get('history').hidden = false;
+      get('edition').textContent = version === '2' ? 'JLPT N3 · Tata bahasa' : 'JLPT N3 · 2023-2';
+      for (const v of ['1', '2']) {
+        if (v === version) get(`version-${v}`).setAttribute('aria-current', 'page');
+        else get(`version-${v}`).removeAttribute('aria-current');
+      }
+      get('position').textContent = `${seen} / ${bank.questions.length} soal pernah dikerjakan`;
+      get('score').textContent = `${totals.correct} benar · ${totals.wrong} salah`;
+      bar.setAttribute('aria-valuemax', bank.questions.length);
+      bar.setAttribute('aria-valuenow', seen);
+      bar.firstElementChild.style.width = `${seen / bank.questions.length * 100}%`;
+      get('question-progress').textContent = `${label(item)} · ${stat.correct + stat.wrong} kali dikerjakan · ${stat.correct} benar · ${stat.wrong} salah`;
+      get('history-rows').innerHTML = bank.questions.map((entry) => {
+        const stats = set.counts[entry.id] ?? { correct: 0, wrong: 0 };
+        return `<tr><th scope="row">${label(entry)}</th><td>${stats.correct + stats.wrong}</td><td>${stats.correct}</td><td>${stats.wrong}</td></tr>`;
+      }).join('');
       get('category').textContent = question.section;
       get('question-heading').textContent = question.instruction;
       get('prompt').hidden = !question.prompt;
@@ -1455,7 +1516,7 @@
       get('passage').hidden = !question.gap;
       if (question.gap) {
         get('passage').open = true;
-        const passage = version2 ? bank.passages[Math.floor((question.gap - 1) / 5)] : {
+        const passage = version === '2' ? bank.passages[Math.floor((question.gap - 1) / 5)] : {
           label: 'Bacaan untuk soal 19–22',
           title: 'ガソリンスタンドのサービス',
           author: 'アレン　マット',
@@ -1481,64 +1542,45 @@
       explanation.hidden = !checked;
       if (checked) renderExplanation(question, choice);
 
-      previous.disabled = position === 0;
-      next.textContent = position === questions.length - 1 ? 'Lihat ringkasan' : checked ? 'Soal berikutnya' : 'Lewati';
-      if (focus) {
+      next.disabled = false;
+      next.textContent = checked ? 'Soal berikutnya' : 'Lewati untuk nanti';
+      if (focus === 'answer') explanation.focus();
+      if (focus === 'next') {
         get('question-card').scrollIntoView({ block: 'start' });
         get('question-heading').focus({ preventScroll: true });
       }
     }
 
-    function showResult() {
-      const { correct, answered } = counts();
-      quiz.hidden = true;
-      result.hidden = false;
-      get('result-score').innerHTML = `<strong class="score">${correct} / ${questions.length}</strong>${answered} dijawab · ${questions.length - answered} belum dijawab`;
-      result.scrollIntoView({ block: 'center' });
-      get('result-heading').focus({ preventScroll: true });
-    }
-
     options.addEventListener('click', (event) => {
-      const option = event.target.closest('button[data-option]');
-      const question = questions[position];
-      if (!option || answers.has(question.id)) return;
-      answers.set(question.id, Number(option.dataset.option));
-      renderQuestion();
-      explanation.focus();
-    });
-
-    previous.addEventListener('click', () => {
-      position--;
-      renderQuestion(true);
+      const button = event.target.closest('button[data-option]');
+      if (!button) return;
+      const current = progress.sets[version].current;
+      apply({ type: 'answer', id: current.id, choice: Number(button.dataset.option) }, 'answer');
     });
 
     next.addEventListener('click', () => {
-      if (position === questions.length - 1) {
-        showResult();
-      } else {
-        position++;
-        renderQuestion(true);
-      }
+      const current = progress.sets[version].current;
+      apply({ type: current.choice === null ? 'skip' : 'next', id: current.id }, 'next');
     });
 
-    get('review').addEventListener('click', () => {
-      const firstUnanswered = questions.findIndex((question) => !answers.has(question.id));
-      position = firstUnanswered === -1 ? 0 : firstUnanswered;
-      renderQuestion(true);
-    });
-    get('restart').addEventListener('click', () => start(true));
-    get('play-again').addEventListener('click', () => start(true));
-    if (version2) {
-      get('edition').textContent = 'JLPT N3 · Tata bahasa';
-      get('version-1').removeAttribute('aria-current');
-      get('version-2').setAttribute('aria-current', 'page');
-      document.title = 'Latihan JLPT N3 Versi 2 · Renshuu';
-    }
-    if (bank) {
-      get('restart').disabled = false;
-      start();
-    } else {
-      get('load-error').hidden = false;
+    get('retry').addEventListener('click', () => apply(retryAction));
+    get('cloud-link').hidden = hosted;
+    apply({ type: 'open' });
+    if (hosted) {
+      document.addEventListener('visibilitychange', async () => {
+        if (document.hidden || sending || !progress) return;
+        const before = progress;
+        try {
+          const newer = await readCloud();
+          if (!sending && progress === before && newer.sets[version]?.current
+              && JSON.stringify(newer.sets[version]) !== JSON.stringify(progress.sets[version])) {
+            progress = newer;
+            renderQuestion();
+          }
+        } catch {
+          // Keep the current question visible; the next action will retry the connection.
+        }
+      });
     }
   </script>
 </body>

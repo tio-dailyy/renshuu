@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS n3_progress (
+  user_id TEXT PRIMARY KEY,
+  revision INTEGER NOT NULL,
+  state TEXT NOT NULL
+);
