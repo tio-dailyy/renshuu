@@ -19,7 +19,7 @@ $assetTypes = @{
 }
 $sourceFiles = @(
   'index.html','index_sign.html','index_renshuu.html','nihongo_vocab-5.html',
-  'kanji-detail.js','words.json','n3.html','n3-latihan.html','n3-latihan-v2-data.js','n3-progress-engine.mjs','n3.css','n3-data.js','n3-program.js','n3-app.js',
+  'kanji-detail.js','words.json','n3.html','n3-latihan.html','n3-latihan-v2-data.js','n3-latihan-v3-data.js','n3-progress-engine.mjs','n3.css','n3-data.js','n3-program.js','n3-app.js',
   'manifest.webmanifest','n3-icon.svg','sw.js'
 )
 $files = [ordered]@{}

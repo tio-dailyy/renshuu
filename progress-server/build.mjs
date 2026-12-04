@@ -10,6 +10,7 @@ const routes = {
   'n3.css': 'text/css; charset=utf-8',
   'n3-icon.svg': 'image/svg+xml',
   'n3-latihan-v2-data.js': 'text/javascript; charset=utf-8',
+  'n3-latihan-v3-data.js': 'text/javascript; charset=utf-8',
   'n3-progress-engine.mjs': 'text/javascript; charset=utf-8'
 };
 const files = {};
@@ -24,10 +25,12 @@ quiz.body = quiz.body.replace('<body>', '<body data-cloud-progress>')
 const engine = files['/n3-progress-engine.mjs'].body.replace(/^export /gm, '');
 const api = (await read('progress-server/api.mjs')).replace(/^import .*\n/m, '').replace(/^export /gm, '');
 const v2 = files['/n3-latihan-v2-data.js'].body;
+const v3 = files['/n3-latihan-v3-data.js'].body;
 const worker = `${engine}
 ${api}
 ${v2}
-const serveProgress = progressApi({ '1': ${JSON.stringify(v1.questions)}, '2': version2Bank.questions });
+${v3}
+const serveProgress = progressApi({ '1': ${JSON.stringify(v1.questions)}, '2': version2Bank.questions, '3': version3Bank.questions });
 const files = ${JSON.stringify(files)};
 export default {
   async fetch(request, env) {

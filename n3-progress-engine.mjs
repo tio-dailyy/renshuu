@@ -44,6 +44,7 @@ export function transition(progress, version, action, bank, random = Math.random
       || (skippedFirst >= 0 && skippedSecond >= 0 ? skippedFirst - skippedSecond : 0)
       || Number(Boolean(first)) - Number(Boolean(second))
       || (second?.wrong ?? 0) - (first?.wrong ?? 0)
+      || (b.question.stars ?? 0) - (a.question.stars ?? 0)
       || a.tie - b.tie;
   });
   const first = priorities[0].question;

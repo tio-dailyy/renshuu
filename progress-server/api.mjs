@@ -15,7 +15,7 @@ export function progressApi(banks) {
     if (request.headers.get('origin') !== new URL(request.url).origin) return reply({ error: 'Origin mismatch' }, 403);
     if (!request.headers.get('content-type')?.startsWith('application/json')) return reply({ error: 'JSON required' }, 415);
     const input = await request.json().catch(() => null);
-    if (!input || !['1','2'].includes(input.version) || !['open','answer','next','skip'].includes(input.type)
+    if (!input || typeof input.version !== 'string' || !Object.hasOwn(banks, input.version) || !['open','answer','next','skip'].includes(input.type)
         || (input.type !== 'open' && (typeof input.id !== 'string' || input.id.length > 40))
         || (input.type === 'answer' && ![0,1,2,3].includes(input.choice))) {
       return reply({ error: 'Invalid action' }, 400);

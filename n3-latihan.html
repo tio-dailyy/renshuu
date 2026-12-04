@@ -52,7 +52,9 @@
     .explanation.incorrect h3 { color: var(--red2); }
     .explanation p { margin: .5rem 0; }
     .explanation ol { padding-left: 1.5rem; margin-bottom: 0; }
-    .explanation li { margin: .6rem 0; padding-left: .2rem; }
+    .explanation li { margin: .6rem 0; padding: .5rem .6rem; border-radius: 6px; }
+    .explanation li.incorrect-option { border: 1px solid var(--red); background: #fff0ef; }
+    .source-stars { color: #795000; font-weight: 700; }
     .result { text-align: center; }
     .result .actions { justify-content: center; }
     .score { display: block; color: var(--green); font-weight: 900; font-size: 2.7rem; }
@@ -80,7 +82,9 @@
     <nav class="version-links" aria-label="Set soal">
       <a class="button ghost" id="version-1" href="n3-latihan.html?versi=1">Versi 1</a>
       <a class="button ghost" id="version-2" href="n3-latihan.html?versi=2">Versi 2</a>
+      <a class="button ghost" id="version-3" href="n3-latihan.html?versi=3">Versi 3</a>
     </nav>
+    <p id="source-note" class="sync-status" hidden>Bintang mengikuti penanda di <a href="https://youtu.be/qErHetq0PGo">video sumber</a>. Soal baru berbintang muncul lebih dulu. Saat mengulang, jumlah salah didahulukan, lalu jumlah bintang.</p>
     <noscript><p>Aktifkan JavaScript untuk mengacak soal dan memeriksa jawaban.</p></noscript>
     <p class="sync-status" id="sync-status" role="status"></p>
     <a id="sign-in" hidden>Masuk dengan ChatGPT</a>
@@ -1361,11 +1365,13 @@
     }
   </script>
   <script src="n3-latihan-v2-data.js"></script>
+  <script src="n3-latihan-v3-data.js"></script>
   <script type="module">
     import { emptyProgress, transition } from './n3-progress-engine.mjs';
 
     const get = (id) => document.getElementById(id);
-    const banks = { '1': JSON.parse(get('quiz-data').textContent), '2': version2Bank };
+    const banks = { '1': JSON.parse(get('quiz-data').textContent), '2': version2Bank, '3': version3Bank };
+    const editions = { '1': 'JLPT N3 · 2023-2', '2': 'JLPT N3 · Tata bahasa', '3': 'JLPT N3 · Kosakata 2025' };
     const hosted = document.body.hasAttribute('data-cloud-progress');
     const storageKey = 'renshuu-n3-progress-v1';
     const explicitVersion = new URLSearchParams(location.search).get('versi');
@@ -1414,12 +1420,12 @@
         if (hosted) {
           if (!version) {
             const state = await readCloud();
-            version = ['1', '2'].includes(explicitVersion) ? explicitVersion : state.lastVersion;
+            version = Object.hasOwn(banks, explicitVersion) ? explicitVersion : state.lastVersion;
           }
           progress = await readCloud({ ...action, version });
         } else {
           const state = readLocal();
-          version ??= ['1', '2'].includes(explicitVersion) ? explicitVersion : state.lastVersion;
+          version ??= Object.hasOwn(banks, explicitVersion) ? explicitVersion : state.lastVersion;
           transition(state, version, action, banks[version].questions);
           progress = state;
           localStorage.setItem(storageKey, JSON.stringify(state));
@@ -1460,7 +1466,7 @@
         ? `<p><strong>Urutan opsi pada layar</strong> ${question.sequence.map(displayNumber).join(' → ')}</p>`
         : '';
       const details = displayOrder.map((optionIndex) =>
-        `<li><strong class="quiz-ja" lang="ja">${japanese(question.options[optionIndex])}</strong> — ${escapeHtml(question.reasons[optionIndex])}</li>`
+        `<li${optionIndex === answer ? '' : ' class="incorrect-option"'}><strong class="quiz-ja" lang="ja">${japanese(question.options[optionIndex])}</strong> — ${escapeHtml(question.reasons[optionIndex])}</li>`
       ).join('');
 
       explanation.innerHTML = `
@@ -1472,9 +1478,19 @@
     }
 
     function label(question) {
+      if (question.id.startsWith('V3-')) {
+        const period = question.id[3] === 'D' ? 'Des 2025' : 'Jul 2025';
+        return `${period} · ${question.id.slice(4)}`;
+      }
       const id = question.id.replace(/^V2-/, '');
       const type = { K: 'Kosakata', T: 'Tata bahasa', A: 'Lengkapi kalimat', B: 'Susun kalimat', C: 'Lengkapi bacaan' };
       return `${type[id[0]]} ${id.slice(1)}`;
+    }
+
+    function sourceStars(question) {
+      return question.stars
+        ? ` <span class="source-stars" role="img" aria-label="${question.stars} bintang">${'★'.repeat(question.stars)}</span>`
+        : '';
     }
 
     function renderQuestion(focus) {
@@ -1494,8 +1510,10 @@
 
       quiz.hidden = false;
       get('history').hidden = false;
-      get('edition').textContent = version === '2' ? 'JLPT N3 · Tata bahasa' : 'JLPT N3 · 2023-2';
-      for (const v of ['1', '2']) {
+      get('edition').textContent = editions[version];
+      get('source-note').hidden = version !== '3';
+      get('cloud-link').search = `?versi=${version}`;
+      for (const v of Object.keys(banks)) {
         if (v === version) get(`version-${v}`).setAttribute('aria-current', 'page');
         else get(`version-${v}`).removeAttribute('aria-current');
       }
@@ -1507,9 +1525,9 @@
       get('question-progress').textContent = `${label(item)} · ${stat.correct + stat.wrong} kali dikerjakan · ${stat.correct} benar · ${stat.wrong} salah`;
       get('history-rows').innerHTML = bank.questions.map((entry) => {
         const stats = set.counts[entry.id] ?? { correct: 0, wrong: 0 };
-        return `<tr><th scope="row">${label(entry)}</th><td>${stats.correct + stats.wrong}</td><td>${stats.correct}</td><td>${stats.wrong}</td></tr>`;
+        return `<tr><th scope="row">${label(entry)}${sourceStars(entry)}</th><td>${stats.correct + stats.wrong}</td><td>${stats.correct}</td><td>${stats.wrong}</td></tr>`;
       }).join('');
-      get('category').textContent = question.section;
+      get('category').innerHTML = escapeHtml(question.section) + sourceStars(question);
       get('question-heading').textContent = question.instruction;
       get('prompt').hidden = !question.prompt;
       get('prompt').innerHTML = japanese(question.prompt);
